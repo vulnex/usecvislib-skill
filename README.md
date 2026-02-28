@@ -17,6 +17,47 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 | `agents/openai.yaml` | OpenAI Codex MCP dependency declaration |
 | `agents/openclaw.md` | OpenClaw setup (MCP config or ClawHub install) |
 
+## Quick Start
+
+### 1. Install prerequisites
+
+```bash
+# Library (https://github.com/vulnex/usecvislib)
+pip install usecvislib
+
+# MCP server (https://github.com/vulnex/usecvislib-mcp)
+pip install usecvislib-mcp
+
+# Graphviz (required for rendering)
+brew install graphviz        # macOS
+# apt install graphviz       # Linux
+# choco install graphviz     # Windows
+
+# Optional: Mermaid CLI (only needed for render_mermaid)
+npm install -g @mermaid-js/mermaid-cli
+```
+
+### 2. Configure your agent
+
+Follow the setup guide for your agent:
+
+| Agent | Setup Guide |
+|-------|-------------|
+| Claude Code | [`agents/claude.md`](agents/claude.md) |
+| Cursor | [`agents/cursor.md`](agents/cursor.md) |
+| Windsurf | [`agents/windsurf.md`](agents/windsurf.md) |
+| OpenAI Codex | [`agents/openai.yaml`](agents/openai.yaml) |
+| OpenClaw | [`agents/openclaw.md`](agents/openclaw.md) |
+
+### 3. Verify
+
+```bash
+# Confirm the MCP server starts
+usecvislib-mcp serve
+```
+
+Once your agent connects, all 49 tools (e.g., `generate_attack_tree`, `analyze_binary_entropy`) are available.
+
 ## Supported Agents
 
 | Agent | Setup File | Integration |
