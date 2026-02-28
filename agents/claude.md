@@ -30,11 +30,11 @@ Or from a remote source if published to a skill registry.
 
 With the MCP server running, Claude Code can read these resources directly:
 
-- `usecvislib://styles/list` — all available styles
-- `usecvislib://styles/{type}` — styles for a specific visualization type
-- `usecvislib://examples/{type}` — example config for each visualization type
-- `usecvislib://schema/{type}` — JSON schema for config validation
-- `usecvislib://version` — library version info
+- `usecvislib://styles/list` — all available styles grouped by type
+- `usecvislib://styles/{visualization_type}` — styles for a specific type
+- `usecvislib://schemas/{type}` — config schema (e.g., `schemas/attack-tree`, `schemas/cloud-diagram`)
+- `usecvislib://templates/list` — all template categories
+- `usecvislib://templates/{category}/{name}` — specific template content
 
 ## Permissions
 

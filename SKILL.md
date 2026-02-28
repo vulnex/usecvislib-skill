@@ -16,16 +16,16 @@ Match the security question to the right visualization type and tools.
 | Security Question | Visualization Type | Primary Tool | Analysis Tools |
 |---|---|---|---|
 | What are the attack paths to a target? | Attack Tree | `generate_attack_tree` | `validate_attack_tree`, `get_attack_tree_stats`, `build_attack_tree_from_spec` |
-| How do attackers traverse the network? | Attack Graph | `generate_attack_graph` | `find_attack_paths`, `analyze_critical_nodes`, `find_chokepoints`, `analyze_centrality` |
-| What threats exist in data flows? | Threat Model (DFD) | `generate_threat_model` | `analyze_stride_threats`, `get_threat_model_stats` |
+| How do attackers traverse the network? | Attack Graph | `generate_attack_graph` | `validate_attack_graph`, `get_attack_graph_stats`, `find_attack_paths`, `analyze_critical_nodes`, `find_chokepoints`, `analyze_centrality` |
+| What threats exist in data flows? | Threat Model (DFD) | `generate_threat_model` | `validate_threat_model`, `analyze_stride_threats`, `get_threat_model_stats` |
 | What does the binary look like inside? | Binary Analysis | `analyze_binary_entropy` | `analyze_binary_distribution`, `analyze_binary_heatmap`, `analyze_binary_all`, `get_binary_stats` |
-| What's the cloud architecture? | Cloud Diagram | `generate_cloud_diagram` | `search_cloud_icons`, `list_cloud_providers`, `list_cloud_icons` |
-| Where are trust boundary violations? | Privilege Gradient | `generate_privilege_gradient` | `detect_privilege_inversions`, `analyze_zone_influence` |
+| What's the cloud architecture? | Cloud Diagram | `generate_cloud_diagram` | `validate_cloud_diagram`, `get_cloud_diagram_stats`, `search_cloud_icons`, `list_cloud_providers`, `list_cloud_icons` |
+| Where are trust boundary violations? | Privilege Gradient | `generate_privilege_gradient` | `validate_privilege_gradient`, `get_privilege_gradient_stats`, `detect_privilege_inversions`, `analyze_zone_influence` |
 | What's the system architecture? | Component Diagram | `generate_component_diagram` | `validate_component_diagram`, `get_component_diagram_stats` |
 | How do modules depend on each other? | Dependency Graph | `generate_dependency_graph` | `validate_dependency_graph`, `get_dependency_graph_stats` |
-| Custom topology or flowchart? | Custom Diagram | `generate_custom_diagram` | `list_shapes`, `validate_custom_diagram` |
+| Custom topology or flowchart? | Custom Diagram | `generate_custom_diagram` | `validate_custom_diagram`, `get_custom_diagram_stats`, `list_shapes` |
 
-**Utility tools** available across all types: `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 49-tool catalog with parameters and return types.
 
 ---
 

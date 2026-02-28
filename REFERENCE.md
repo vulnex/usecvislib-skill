@@ -4,7 +4,7 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 
 ---
 
-## Generation Tools (9)
+## Generation Tools (10)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
@@ -17,12 +17,13 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 | `generate_dependency_graph` | Generate module dependency graph | Config dict with `graph`, `modules`, `dependencies` | Image file path |
 | `generate_custom_diagram` | Generate freeform custom diagram | Config dict with `diagram`, `nodes`, `edges`, `groups` | Image file path |
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `style` | Dict with paths to entropy, distribution, heatmap images + stats |
+| `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
-All generation tools accept an optional `style` parameter (e.g., `"at_corporate"`, `"ag_dark"`).
+All generation tools accept optional `format` (png/svg/pdf) and `style` parameters (e.g., `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
 
 ---
 
-## Analysis Tools (24)
+## Analysis Tools (32)
 
 ### Attack Tree Analysis
 
@@ -36,15 +37,18 @@ All generation tools accept an optional `style` parameter (e.g., `"at_corporate"
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `find_attack_paths` | Find all paths between two nodes | Config dict, `source`, `target` | List of paths with cumulative CVSS |
-| `analyze_critical_nodes` | Identify critical infrastructure nodes | Config dict | Ranked list of critical nodes |
-| `find_chokepoints` | Find defensive chokepoint positions | Config dict | List of chokepoint nodes with impact scores |
-| `analyze_centrality` | Calculate node centrality metrics | Config dict | Betweenness, closeness, degree centrality per node |
+| `validate_attack_graph` | Validate attack graph config structure | Config dict | Validation result with errors/warnings |
+| `get_attack_graph_stats` | Get graph statistics | Config dict | Node/edge counts, zone distribution |
+| `find_attack_paths` | Find all paths between two nodes | Config dict, `source`, `target`, optional `max_paths`, `max_depth` | List of paths with cumulative CVSS |
+| `analyze_critical_nodes` | Identify critical infrastructure nodes | Config dict, optional `top_n` | Ranked list of critical nodes |
+| `find_chokepoints` | Find defensive chokepoint positions | Config dict, optional `top_n` | List of chokepoint nodes with impact scores |
+| `analyze_centrality` | Calculate node centrality metrics | Config dict, optional `top_n` | Betweenness centrality per node |
 
 ### Threat Model Analysis
 
 | Function | Description | Input | Output |
 |---|---|---|---|
+| `validate_threat_model` | Validate threat model config structure | Config dict | Validation result with errors/warnings |
 | `analyze_stride_threats` | STRIDE threat analysis per element | Config dict | Threats grouped by STRIDE category per element |
 | `get_threat_model_stats` | Get model statistics | Config dict | Element counts, flow counts, boundary coverage |
 
@@ -57,18 +61,22 @@ All generation tools accept an optional `style` parameter (e.g., `"at_corporate"
 | `analyze_binary_heatmap` | 2D byte pattern heatmap | `file_path`, optional `style` | Image file path |
 | `get_binary_stats` | Basic binary file statistics | `file_path` | File size, type, sections, metadata |
 
-### Cloud Diagram Discovery
+### Cloud Diagram
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `search_cloud_icons` | Search for cloud provider icons | `query`, optional `provider` | List of matching icon paths |
+| `validate_cloud_diagram` | Validate cloud diagram config structure | Config dict | Validation result with errors/warnings |
+| `get_cloud_diagram_stats` | Get diagram statistics | Config dict | Node/edge/cluster counts |
+| `search_cloud_icons` | Search for cloud provider icons | `query`, optional `limit` | List of matching icon paths |
 | `list_cloud_providers` | List supported cloud providers | None | List of provider names |
-| `list_cloud_icons` | List all icons for a provider | `provider` | List of icon paths |
+| `list_cloud_icons` | List all icons for a provider | `provider`, optional `category` | List of icon paths |
 
 ### Privilege Gradient Analysis
 
 | Function | Description | Input | Output |
 |---|---|---|---|
+| `validate_privilege_gradient` | Validate privilege gradient config structure | Config dict | Validation result with errors/warnings |
+| `get_privilege_gradient_stats` | Get gradient statistics | Config dict | Zone count, component count, influence metrics |
 | `detect_privilege_inversions` | Find trust boundary violations | Config dict | List of inversions with severity |
 | `analyze_zone_influence` | Analyze cross-zone influence patterns | Config dict | Influence matrix with zone-pair metrics |
 
@@ -90,8 +98,9 @@ All generation tools accept an optional `style` parameter (e.g., `"at_corporate"
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `list_shapes` | List available node shapes | None | List of shape names |
 | `validate_custom_diagram` | Validate custom diagram config | Config dict | Validation result with dangling edge checks |
+| `get_custom_diagram_stats` | Get diagram statistics | Config dict | Node/edge counts |
+| `list_shapes` | List available node shapes | Optional `category` | List of shape names with categories |
 
 ---
 
@@ -120,9 +129,9 @@ Methods for discovering available style IDs, by integration:
 | **CLI** | `usecvislib styles list` or `usecvislib styles list --module attack_tree` |
 | **REST API** | `GET /api/styles` or `GET /api/styles/{type}` |
 
-Style ID format: `{module_prefix}_{style}` — e.g., `at_corporate`, `ag_dark`, `tm_neon`, `ba_default`.
+Style ID format: `{module_prefix}_{style}` — e.g., `at_corporate`, `ag_dark`, `tm_neon`, `bv_default`.
 
-Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `ba` (binary analysis), `cd` (cloud diagram), `pg` (privilege gradient), `comp` (component diagram), `dg` (dependency graph), `cust` (custom diagram).
+Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `bv` (binary visualization), `cd` (custom diagram), `pg` (privilege gradient), `cmp` (component diagram), `dg` (dependency graph). Cloud diagrams use provider icon styling and do not have style presets.
 
 ---
 
@@ -143,18 +152,18 @@ These resources are available when using the MCP server integration:
 
 | Resource URI | Description |
 |---|---|
-| `usecvislib://styles/list` | List all available styles |
-| `usecvislib://styles/{type}` | List styles for a specific visualization type |
-| `usecvislib://examples/attack_tree` | Example attack tree config |
-| `usecvislib://examples/attack_graph` | Example attack graph config |
-| `usecvislib://examples/threat_model` | Example threat model config |
-| `usecvislib://examples/binary_analysis` | Example binary analysis workflow |
-| `usecvislib://examples/cloud_diagram` | Example cloud diagram config |
-| `usecvislib://examples/privilege_gradient` | Example privilege gradient config |
-| `usecvislib://examples/component_diagram` | Example component diagram config |
-| `usecvislib://examples/dependency_graph` | Example dependency graph config |
-| `usecvislib://examples/custom_diagram` | Example custom diagram config |
-| `usecvislib://schema/{type}` | JSON schema for a visualization type |
-| `usecvislib://providers/list` | List cloud providers |
-| `usecvislib://icons/{provider}` | List icons for a cloud provider |
-| `usecvislib://version` | Library version info |
+| `usecvislib://schemas/attack-tree` | Attack tree configuration schema |
+| `usecvislib://schemas/attack-graph` | Attack graph configuration schema |
+| `usecvislib://schemas/threat-model` | Threat model DFD configuration schema |
+| `usecvislib://schemas/mermaid` | Mermaid diagram rendering parameters schema |
+| `usecvislib://schemas/binary-analysis` | Binary analysis parameters schema |
+| `usecvislib://schemas/cloud-diagram` | Cloud diagram configuration schema |
+| `usecvislib://schemas/privilege-gradient` | Privilege gradient configuration schema |
+| `usecvislib://schemas/custom-diagram` | Custom diagram configuration schema |
+| `usecvislib://schemas/component-diagram` | Component diagram configuration schema |
+| `usecvislib://schemas/dependency-graph` | Dependency graph configuration schema |
+| `usecvislib://styles/list` | List all style presets grouped by visualization type |
+| `usecvislib://styles/{visualization_type}` | List style presets for a specific visualization type |
+| `usecvislib://templates/list` | List all template categories and template counts |
+| `usecvislib://templates/{category}/list` | List templates in a specific category |
+| `usecvislib://templates/{category}/{name}` | Get content of a specific template |
