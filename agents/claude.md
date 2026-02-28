@@ -18,7 +18,7 @@ Add to your Claude Code MCP config (`~/.claude/mcp_servers.json` or project `.mc
 
 ## Skill Installation
 
-Install this skill so Claude Code loads `SKILL.md` as domain knowledge:
+Install this skill so Claude Code loads `SKILL.md` as domain knowledge and gains access to the complete tool catalog in [REFERENCE.md](../REFERENCE.md):
 
 ```
 claude skill add /path/to/usecvislib

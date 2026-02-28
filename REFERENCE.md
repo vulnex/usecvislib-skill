@@ -19,7 +19,7 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `style` | Dict with paths to entropy, distribution, heatmap images + stats |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
-All generation tools accept optional `format` (png/svg/pdf) and `style` parameters (e.g., `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
+Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `style` parameters (e.g., `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets. `analyze_binary_all` accepts `file_path` and optional `style`. `render_mermaid` accepts Mermaid text with optional `format`, `theme`, `background`, `width`, and `height`.
 
 ---
 
@@ -143,6 +143,73 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Direct function calls |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvislib <command>` |
 | **REST API** | Web apps, language-agnostic clients | `usecvislib serve --port 8080` | HTTP endpoints |
+
+---
+
+## CI/CD Integration
+
+Use the CLI interface to integrate USecVisLib into CI/CD pipelines.
+
+### GitHub Actions Example
+
+```yaml
+name: Security Diagrams
+on:
+  pull_request:
+    paths:
+      - 'security/**'
+
+jobs:
+  generate-diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          pip install usecvislib
+          sudo apt-get install -y graphviz
+
+      - name: Validate configs
+        run: |
+          for f in security/configs/*.json; do
+            usecvislib validate "$f" || exit 1
+          done
+
+      - name: Generate diagrams
+        run: |
+          usecvislib batch security/configs/ \
+            --output security/diagrams/ \
+            --format svg
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-diagrams
+          path: security/diagrams/
+```
+
+### Generic Pipeline (Shell Script)
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+CONFIG_DIR="./security/configs"
+OUTPUT_DIR="./security/output"
+
+# Validate all configs
+usecvislib validate "$CONFIG_DIR"/*.json
+
+# Generate diagrams in batch
+usecvislib batch "$CONFIG_DIR" --output "$OUTPUT_DIR" --format svg
+
+# Generate reports
+for config in "$CONFIG_DIR"/*.json; do
+  type=$(usecvislib detect-type "$config" --quiet)
+  usecvislib report "$config" --type "$type" --output "$OUTPUT_DIR"
+done
+```
 
 ---
 

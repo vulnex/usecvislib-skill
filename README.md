@@ -7,8 +7,10 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 | File | Description |
 |------|-------------|
 | `SKILL.md` | Core skill — visualization selection, config best practices, workflows |
-| `REFERENCE.md` | Complete tool catalog (49 tools), style discovery, integration methods |
+| `REFERENCE.md` | Complete tool catalog (49 tools), style discovery, integration methods, CI/CD examples |
 | `examples/` | Sample JSON configs for all 9 visualization types |
+| `CHANGELOG.md` | Version history and release notes |
+| `CONTRIBUTING.md` | Contribution guidelines for new agents, examples, and documentation |
 | `agents/claude.md` | Claude Code setup (MCP config, resource URIs, permissions) |
 | `agents/cursor.md` | Cursor setup (MCP config, rules file) |
 | `agents/windsurf.md` | Windsurf setup (MCP config, Cascade rules) |

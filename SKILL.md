@@ -40,6 +40,7 @@ Structure: hierarchical goal decomposition with AND/OR gates.
 - **Gates**: Use AND for multi-step attacks, OR for alternatives
 - **Leaves**: Attach CVSS scores for quantitative risk
 - **Config keys**: `tree` (name, root, params), `nodes` (styling), `edges` (connections with labels)
+- **Optional fields**: `params.rankdir` (layout direction), node `fontcolor`, `style`, `penwidth`
 
 ```json
 {
@@ -59,7 +60,8 @@ Structure: network topology with hosts, vulnerabilities, exploits.
 - **Vulnerabilities**: Link to specific hosts, include CVE IDs and CVSS scores
 - **Exploits**: Define preconditions (vulnerabilities) and postconditions (privileges)
 - **Services**: Map to hosts with port/protocol
-- **Config keys**: `graph`, `hosts`, `vulnerabilities`, `privileges`, `services`, `exploits`, `network_edges`
+- **Config keys**: `graph`, `hosts`, `vulnerabilities`, `exploits`
+- **Optional fields**: `privileges` (privilege definitions), `services` (port/protocol mappings per host), `network_edges` (explicit network topology links between hosts)
 
 *Note: IP addresses in examples are fictional (RFC 1918 private ranges) and for illustration only.*
 
@@ -101,7 +103,8 @@ Structure: Data Flow Diagram with STRIDE analysis.
 - **Datastores**: Include `isEncrypted`, `storesPII` properties
 - **Dataflows**: Must reference valid `from`/`to` element IDs, include `isEncrypted`
 - **Boundaries**: Group elements into trust zones
-- **Config keys**: `model`, `processes`, `datastores`, `externals`, `dataflows`, `boundaries`
+- **Config keys**: `model`, `processes`, `datastores`, `externals`, `dataflows`
+- **Optional fields**: `boundaries` (trust zone groupings that cluster elements visually)
 
 ```json
 {
@@ -135,7 +138,8 @@ Structure: nodes with provider icons, edges, optional clusters.
 - **Icons**: Provider-specific icon paths (use `search_cloud_icons` or `list_cloud_icons`)
 - **Clusters**: Group nodes by VPC, subnet, region
 - **Direction**: TB (top-bottom), LR (left-right)
-- **Config keys**: `diagram`, `nodes` (with `icon` field), `edges`, `clusters`
+- **Config keys**: `diagram`, `nodes` (with `icon` field), `edges`
+- **Optional fields**: `clusters` (group nodes by VPC, subnet, or region with nested node lists)
 
 ```json
 {
@@ -231,7 +235,8 @@ Structure: freeform nodes, edges, and optional groups for any topology or flowch
 - **Groups**: Cluster nodes into named subgraphs with `label` and `color`
 - **Layout**: Set `rankdir` (TB, BT, LR, RL) in the diagram params
 - **Validation**: `validate_custom_diagram` checks for dangling edge references
-- **Config keys**: `diagram`, `nodes`, `edges`, `groups`
+- **Config keys**: `diagram`, `nodes`, `edges`
+- **Optional fields**: `groups` (cluster nodes into named subgraphs with `label`, `color`, and `nodes` list)
 
 ```json
 {
@@ -377,3 +382,108 @@ Returns score, severity rating (None/Low/Medium/High/Critical), and parsed vecto
 ### Style Fallback
 
 If a specified style ID is not found, the library falls back to the module's default style. See [REFERENCE.md](REFERENCE.md) for style discovery methods to list valid style IDs before generation.
+
+---
+
+## 7. Validation and Error Handling
+
+Always validate configs before generation to catch structural issues early.
+
+### Using Validation Tools
+
+Each visualization type has a `validate_*` tool. Call it before `generate_*`:
+
+```python
+# Validate first
+result = validate_attack_tree(config)
+# result: {"valid": false, "errors": ["Missing required field: tree.root"], "warnings": ["Node 'x' has no edges"]}
+
+# Fix errors, then generate
+image_path = generate_attack_tree(config)
+```
+
+### Common Validation Errors
+
+| Error | Cause | Fix |
+|---|---|---|
+| `Missing required field: tree.root` | Attack tree config lacks root node | Add `"root": "Goal Name"` to `tree` object |
+| `Dangling edge reference: 'node_x'` | Edge references a node ID that doesn't exist | Check `from`/`to` values match defined node IDs |
+| `Invalid dataflow: 'f1' references unknown element 'x'` | Dataflow `from` or `to` doesn't match a process/datastore/external ID | Ensure all element IDs in dataflows are defined |
+| `Circular dependency detected: a -> b -> a` | Dependency graph has a cycle | Remove or restructure the circular dependency |
+| `Unknown icon: 'aws.foo.Bar'` | Cloud diagram references a non-existent provider icon | Use `search_cloud_icons` to find the correct icon path |
+| `Zone 'x' referenced by component but not defined` | Privilege gradient component points to undefined zone | Add the zone to the `zones` object or fix the zone reference |
+| `Orphan component: 'x' has no connections` | Component diagram has isolated components | Add connections or remove the orphan component |
+
+### Warnings vs Errors
+
+- **Errors** prevent generation — the config is structurally invalid
+- **Warnings** allow generation but flag potential issues (e.g., orphan nodes, missing optional fields)
+
+Always resolve errors before calling the generation tool. Warnings can be reviewed and addressed as needed.
+
+---
+
+## 8. Performance Guidance
+
+### Config Size Limits
+
+| Constraint | Limit | Notes |
+|---|---|---|
+| Max config size | 10 MB | Per individual tool call |
+| Max batch size | 100 configs | Per `batch_process` call; split larger sets |
+| Max attack graph nodes | ~500 hosts | Beyond this, rendering becomes slow; consider filtering by zone |
+| Max attack tree depth | ~10 levels | Deep trees become unreadable; flatten sub-trees into separate diagrams |
+| Max dependency graph modules | ~200 | Large graphs benefit from filtering by dependency type |
+
+### Processing Expectations
+
+- **Simple configs** (< 20 nodes): sub-second generation
+- **Medium configs** (20-100 nodes): 1-5 seconds
+- **Large configs** (100-500 nodes): 5-30 seconds depending on edge density
+- **Binary analysis**: scales with file size — a 10 MB binary takes ~2-5 seconds for entropy analysis
+- **Batch processing**: set `max_workers` based on available CPU cores (default: 4, max: 8)
+
+### Memory Considerations
+
+- Attack graphs with dense `network_edges` consume more memory than sparse topologies
+- Binary heatmap generation loads the entire file into memory — avoid files > 100 MB
+- SVG output is generally larger than PNG but allows lossless scaling
+- PDF output embeds fonts and is the largest format
+
+### Tips for Large Visualizations
+
+- **Filter by zone/layer**: Generate separate diagrams per network zone or architectural layer rather than one massive diagram
+- **Use `max_paths`/`max_depth`**: When calling `find_attack_paths`, limit results to avoid combinatorial explosion
+- **Use `top_n`**: For `analyze_critical_nodes`, `find_chokepoints`, and `analyze_centrality`, use `top_n` to limit output
+- **Split batch jobs**: Keep batches under 50 configs for predictable performance
+
+---
+
+## 9. Troubleshooting
+
+### MCP Server Connection
+
+| Symptom | Likely Cause | Solution |
+|---|---|---|
+| `usecvislib-mcp: command not found` | MCP server package not installed | Run `pip install usecvislib-mcp` |
+| `Connection refused` on MCP | Server not running or wrong port | Check MCP config points to correct command; restart the agent |
+| Tools appear but return errors | USecVisLib library not installed | Run `pip install usecvislib` (the MCP server depends on it) |
+| `ModuleNotFoundError: graphviz` | Graphviz system package missing | Install via `brew install graphviz` (macOS), `apt install graphviz` (Linux), or `choco install graphviz` (Windows) |
+
+### Generation Failures
+
+| Symptom | Likely Cause | Solution |
+|---|---|---|
+| Empty or blank image output | Config is valid but contains no renderable elements | Check that nodes/components are defined, not just metadata |
+| `FileNotFoundError` on binary analysis | Binary file path is wrong or inaccessible | Use an absolute path; verify the file exists and is readable |
+| Style not applied | Invalid style ID, fell back to default | Use style discovery to list valid IDs (see [REFERENCE.md](REFERENCE.md)) |
+| `PermissionError` writing output | Output directory is not writable | Check directory permissions; ensure the working directory is writable |
+| Mermaid rendering fails | `render_mermaid` requires a Mermaid CLI (`mmdc`) | Install via `npm install -g @mermaid-js/mermaid-cli` |
+
+### Config Debugging Checklist
+
+1. **Run the validator first** — `validate_*` catches most structural issues before generation
+2. **Check ID references** — every `from`/`to` in edges/dataflows/dependencies must match a defined element ID
+3. **Use `detect_config_type`** — if unsure which type a config matches, let auto-detection confirm
+4. **Start from examples** — copy a working config from `examples/` and modify incrementally
+5. **Check JSON syntax** — trailing commas and unquoted keys are common JSON errors (use a linter)
