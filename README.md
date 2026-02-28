@@ -1,56 +1,79 @@
 # USecVisLib Skill
 
-Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulnex/usecvislib) security visualizations.
-
-This Skill teaches AI assistants **when** and **how** to use USecVisLib's visualization capabilities for security assessments. It covers tool selection, configuration best practices, style recommendations, and multi-step workflow orchestration.
+Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulnex/usecvislib) security visualizations — usable by any AI agent or as a standalone reference.
 
 ## Contents
 
 | File | Description |
 |------|-------------|
-| `SKILL.md` | Main skill prompt with domain knowledge, tool usage guides, and workflows |
-| `examples/attack_tree_web_app.json` | Sample attack tree configuration |
-| `examples/threat_model_microservice.json` | Sample microservice threat model (DFD + STRIDE) |
-| `examples/cloud_aws_three_tier.json` | Sample AWS three-tier cloud architecture |
+| `SKILL.md` | Core skill — visualization selection, config best practices, workflows |
+| `REFERENCE.md` | Complete tool catalog (49 tools), style discovery, integration methods |
+| `examples/` | Sample JSON configs for all 9 visualization types |
+| `agents/claude.md` | Claude Code setup (MCP config, resource URIs, permissions) |
+| `agents/openai.yaml` | OpenAI Codex MCP dependency declaration |
+| `agents/openclaw.md` | OpenClaw setup (MCP config or ClawHub install) |
+
+## Supported Agents
+
+| Agent | Setup File | Integration |
+|-------|-----------|-------------|
+| Claude Code | `agents/claude.md` | MCP server + skill install |
+| OpenAI Codex | `agents/openai.yaml` | MCP dependency declaration |
+| OpenClaw | `agents/openclaw.md` | MCP config or ClawHub |
+| Any AgentSkills-compatible | — | Load `SKILL.md` as knowledge, connect tools via MCP |
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────┐
+│  USecVisLib (Python library)                    │
+│  Core engine: 9 visualization types, styles,    │
+│  analysis algorithms, export formats            │
+└───────────┬──────────┬──────────┬───────────────┘
+            │          │          │
+     ┌──────▼──┐  ┌────▼────┐  ┌─▼──────┐
+     │MCP Server│  │   CLI   │  │REST API│  ← Integration layer
+     │(49 tools)│  │         │  │        │
+     └──────┬───┘  └────┬────┘  └─┬──────┘
+            │          │          │
+     ┌──────▼──────────▼──────────▼───────┐
+     │  This Skill (SKILL.md + REFERENCE) │  ← Domain knowledge
+     │  Agent-agnostic guidance            │
+     └──────┬──────────┬──────────┬───────┘
+            │          │          │
+     ┌──────▼──┐  ┌────▼────┐  ┌─▼────────┐
+     │  Claude  │  │  Codex  │  │ OpenClaw  │  ← Agent adapters
+     │  Code    │  │         │  │           │
+     └─────────┘  └─────────┘  └───────────┘
+```
+
+**Key insight:** Tool function names (e.g., `generate_attack_tree`) are library-defined, not agent-defined. Every agent connecting to the same USecVisLib backend sees the same function names. The skill's tool references are universal — only the connection method differs per agent.
 
 ## What the Skill Provides
 
-- **Visualization Selection Guide** — maps security questions to the right visualization type and MCP tools
-- **Configuration Best Practices** — per-type guidance for attack trees, attack graphs, threat models, binary analysis, cloud diagrams, privilege gradients, and architecture diagrams
-- **Style Recommendations** — style presets matched to audience (executive, security team, pentest report, academic, presentation)
+- **Visualization Selection Guide** — maps security questions to the right visualization type and tools
+- **Configuration Best Practices** — per-type guidance for all 9 visualization types with inline JSON snippets
+- **Style Recommendations** — style presets matched to audience (executive, SOC, pentest, academic)
 - **Workflow Orchestration** — 4 multi-step workflows: Comprehensive Security Assessment, Binary Triage Pipeline, Cloud Security Review, Attack Surface Mapping
 - **Export and Output Guidance** — data export formats, report generation, batch processing, Mermaid conversion
 - **Auto-Detection Guidance** — config type detection, CVSS version detection, style fallback behavior
 
-## Using with the MCP Server
+## Using Without an Agent
 
-The Skill is designed to work alongside the **[usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp)** server, which provides the 49 MCP tools, 15 resources, and 6 prompt templates that the Skill references. Together they form a complete AI integration:
+The skill files work as standalone documentation:
 
-| Layer | Role |
-|-------|------|
-| **MCP Server** | Provides the tools (actions) and resources (data) — the "hands" |
-| **Skill** | Provides domain expertise and workflow guidance — the "brain" |
+- **SKILL.md** — read for visualization best practices, config schemas, and workflow patterns
+- **REFERENCE.md** — look up tool signatures, style IDs, and integration options
+- **examples/** — copy and adapt JSON configs for any USecVisLib interface (Python API, CLI, REST)
 
-**With both active**, the AI assistant:
-1. Uses the Skill to understand the user's security question and select the right approach
-2. Invokes MCP tools to generate visualizations, run analyses, and produce reports
-3. Uses the Skill's context to interpret results and provide recommendations
+No AI agent is required. The knowledge applies to any USecVisLib integration method.
 
-### Setup (Skill + MCP)
+## Adding Support for a New Agent
 
-1. Install and start the MCP server (see [usecvislib-mcp README](https://github.com/vulnex/usecvislib-mcp))
-2. Point your AI client to this Skill's `SKILL.md` as a prompt/knowledge source
-
-## Using Without the MCP Server
-
-The Skill can be used standalone as a reference document for security visualization best practices, even without the MCP server running. The configuration examples and workflow patterns apply to any USecVisLib interface (Python API, CLI, REST API, Web UI).
-
-## Using the MCP Server Without the Skill
-
-The MCP server works independently. Without the Skill, AI assistants rely on tool descriptions and the 6 built-in MCP prompt templates for guidance. This mode is suitable for:
-- Non-Claude AI clients that don't support Skills
-- Automated pipelines where domain guidance isn't needed
-- Developers who prefer explicit tool invocation
+1. Create `agents/<agent-name>.md` (or `.yaml`) with connection instructions
+2. Document how the agent loads skill knowledge (equivalent of `SKILL.md` as a prompt)
+3. Document how the agent connects to tools (MCP server, direct API, etc.)
+4. No changes to `SKILL.md` or `REFERENCE.md` needed — they are agent-agnostic
 
 ## License
 

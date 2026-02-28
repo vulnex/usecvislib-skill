@@ -1,12 +1,17 @@
+---
+name: usecvislib
+description: Expert guidance for generating security visualizations with the USecVisLib library ecosystem
+---
+
 # USecVisLib Security Visualization Skill
 
-Expert guidance for generating security visualizations via the usecvislib MCP server.
+Expert guidance for generating security visualizations with the USecVisLib library ecosystem.
 
 ---
 
 ## 1. Visualization Selection Guide
 
-Match the security question to the right visualization type and MCP tools.
+Match the security question to the right visualization type and tools.
 
 | Security Question | Visualization Type | Primary Tool | Analysis Tools |
 |---|---|---|---|
@@ -20,7 +25,7 @@ Match the security question to the right visualization type and MCP tools.
 | How do modules depend on each other? | Dependency Graph | `generate_dependency_graph` | `validate_dependency_graph`, `get_dependency_graph_stats` |
 | Custom topology or flowchart? | Custom Diagram | `generate_custom_diagram` | `list_shapes`, `validate_custom_diagram` |
 
-**Utility tools** available across all types: `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`.
+**Utility tools** available across all types: `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete tool catalog with parameters and return types.
 
 ---
 
@@ -44,6 +49,8 @@ Structure: hierarchical goal decomposition with AND/OR gates.
 }
 ```
 
+See [examples/attack_tree_web_app.json](examples/attack_tree_web_app.json) for a full web application attack tree.
+
 ### Attack Graphs
 
 Structure: network topology with hosts, vulnerabilities, exploits.
@@ -59,11 +66,31 @@ Structure: network topology with hosts, vulnerabilities, exploits.
 ```json
 {
   "graph": {"name": "..."},
-  "hosts": [{"id": "web", "label": "Web Server", "ip": "10.0.1.10", "zone": "dmz"}],
-  "vulnerabilities": [{"id": "v1", "label": "RCE", "cvss": 9.8, "affected_host": "web"}],
-  "exploits": [{"id": "e1", "preconditions": ["v1"], "postconditions": ["priv_root"]}]
+  "hosts": [
+    {"id": "web", "label": "Web Server", "ip": "10.0.1.10", "zone": "dmz"},
+    {"id": "app", "label": "App Server", "ip": "10.0.2.20", "zone": "internal"},
+    {"id": "db", "label": "Database", "ip": "10.0.2.30", "zone": "internal"}
+  ],
+  "vulnerabilities": [
+    {"id": "v1", "label": "RCE - CVE-2024-1234", "cvss": 9.8, "affected_host": "web"},
+    {"id": "v2", "label": "SQLi - CVE-2024-5678", "cvss": 8.6, "affected_host": "app"}
+  ],
+  "services": [
+    {"id": "s1", "host": "web", "port": 443, "protocol": "https"},
+    {"id": "s2", "host": "app", "port": 8080, "protocol": "http"}
+  ],
+  "exploits": [
+    {"id": "e1", "label": "Exploit RCE", "preconditions": ["v1"], "postconditions": ["priv_web_shell"]},
+    {"id": "e2", "label": "Exploit SQLi", "preconditions": ["v2", "priv_web_shell"], "postconditions": ["priv_db_read"]}
+  ],
+  "network_edges": [
+    {"from": "web", "to": "app", "label": "HTTP 8080"},
+    {"from": "app", "to": "db", "label": "SQL 3306"}
+  ]
 }
 ```
+
+See [examples/attack_graph_network.json](examples/attack_graph_network.json) for a full network topology example.
 
 ### Threat Models
 
@@ -86,6 +113,8 @@ Structure: Data Flow Diagram with STRIDE analysis.
 }
 ```
 
+See [examples/threat_model_microservice.json](examples/threat_model_microservice.json) for a full microservice DFD.
+
 ### Binary Analysis
 
 Pipeline: entropy -> distribution -> heatmap for triage.
@@ -95,6 +124,8 @@ Pipeline: entropy -> distribution -> heatmap for triage.
 - **Distribution**: Shows byte frequency patterns
 - **Heatmap**: 2D visualization of byte patterns across file offset
 - **All-in-one**: `analyze_binary_all` generates all three plus stats
+
+See [examples/binary_analysis_sample.json](examples/binary_analysis_sample.json) for a workflow config showing the analysis pipeline.
 
 ### Cloud Diagrams
 
@@ -113,6 +144,8 @@ Structure: nodes with provider icons, edges, optional clusters.
   "edges": [{"from": "lb", "to": "web", "label": "HTTPS"}]
 }
 ```
+
+See [examples/cloud_aws_three_tier.json](examples/cloud_aws_three_tier.json) for a full AWS three-tier architecture.
 
 ### Privilege Gradient
 
@@ -133,15 +166,92 @@ Structure: trust zones with components and cross-zone influences.
 }
 ```
 
-### Architecture Diagrams
+See [examples/privilege_gradient_web.json](examples/privilege_gradient_web.json) for a full web application privilege gradient.
 
-**Component Diagrams**: layers with ordered components and connections.
+### Component Diagrams
 
-- **Config keys**: `diagram`, `layers` (with `order` and `color`), `components` (with `layer`), `connections`
+Structure: layered architecture with ordered components and typed connections.
 
-**Dependency Graphs**: modules with dependency relationships.
+- **Layers**: Define presentation, logic, and data tiers with `order` (rendering priority) and `color`
+- **Components**: Assign each to a layer; include `type` (service, database, queue, cache, etc.)
+- **Connections**: Typed links between components (`sync`, `async`, `data`, `event`)
+- **Validation**: `validate_component_diagram` checks for orphan components and missing layers
+- **Config keys**: `diagram`, `layers` (with `order` and `color`), `components` (with `layer` and `type`), `connections`
 
+```json
+{
+  "diagram": {"name": "...", "description": "..."},
+  "layers": {
+    "presentation": {"label": "Presentation", "order": 1, "color": "#3498db"},
+    "logic": {"label": "Business Logic", "order": 2, "color": "#2ecc71"}
+  },
+  "components": {
+    "web_ui": {"label": "Web UI", "layer": "presentation", "type": "service"},
+    "api": {"label": "API Server", "layer": "logic", "type": "service"}
+  },
+  "connections": [
+    {"from": "web_ui", "to": "api", "label": "REST", "type": "sync"}
+  ]
+}
+```
+
+See [examples/component_diagram_layered.json](examples/component_diagram_layered.json) for a full three-tier example.
+
+### Dependency Graphs
+
+Structure: modules with dependency relationships and metadata.
+
+- **Modules**: Include `sloc` (size), `language`, and optional `version` for sizing/coloring nodes
+- **Dependencies**: Typed relationships (`import`, `runtime`, `dev`, `optional`) between modules
+- **Cycles**: `validate_dependency_graph` detects circular dependencies
+- **Stats**: `get_dependency_graph_stats` returns module count, edge count, and connectivity metrics
 - **Config keys**: `graph`, `modules` (with `sloc`, `language`), `dependencies` (with `type`)
+
+```json
+{
+  "graph": {"name": "...", "description": "..."},
+  "modules": {
+    "core": {"label": "Core Library", "sloc": 2400, "language": "python"},
+    "api": {"label": "API Layer", "sloc": 1800, "language": "python"}
+  },
+  "dependencies": [
+    {"from": "api", "to": "core", "type": "import", "label": "core models"}
+  ]
+}
+```
+
+See [examples/dependency_graph_modules.json](examples/dependency_graph_modules.json) for a full multi-module example.
+
+### Custom Diagrams
+
+Structure: freeform nodes, edges, and optional groups for any topology or flowchart.
+
+- **Nodes**: Define `shape` (box, oval, diamond, hexagon, cylinder, parallelogram), `fillcolor`, `label`
+- **Edges**: Connect nodes with optional `label`, `style` (solid, dashed, dotted), and `color`
+- **Groups**: Cluster nodes into named subgraphs with `label` and `color`
+- **Layout**: Set `rankdir` (TB, BT, LR, RL) in the diagram params
+- **Validation**: `validate_custom_diagram` checks for dangling edge references
+- **Config keys**: `diagram`, `nodes`, `edges`, `groups`
+
+```json
+{
+  "diagram": {"name": "...", "params": {"rankdir": "TB"}},
+  "nodes": {
+    "start": {"label": "Start", "shape": "oval", "fillcolor": "#2ecc71"},
+    "decision": {"label": "Valid?", "shape": "diamond", "fillcolor": "#f39c12"},
+    "process": {"label": "Process", "shape": "box", "fillcolor": "#3498db"}
+  },
+  "edges": [
+    {"from": "start", "to": "decision", "label": "input"},
+    {"from": "decision", "to": "process", "label": "yes", "style": "solid"}
+  ],
+  "groups": [
+    {"id": "validation", "label": "Validation Phase", "nodes": ["start", "decision"]}
+  ]
+}
+```
+
+See [examples/custom_diagram_flowchart.json](examples/custom_diagram_flowchart.json) for a full incident response flowchart.
 
 ---
 
@@ -158,7 +268,7 @@ Choose styles based on the target audience:
 
 Style ID format: `{module}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`).
 
-To discover all available styles, use the `usecvislib://styles/list` resource or `usecvislib://styles/{visualization_type}` for a specific type.
+To discover all available styles, call the generation tool with an invalid style ID — the error response lists valid options. See [REFERENCE.md](REFERENCE.md) for the full style discovery methods per integration.
 
 ---
 
@@ -266,4 +376,4 @@ Returns score, severity rating (None/Low/Medium/High/Critical), and parsed vecto
 
 ### Style Fallback
 
-If a specified style ID is not found, the library falls back to the module's default style. Use `usecvislib://styles/{type}` resource to list valid style IDs before generation.
+If a specified style ID is not found, the library falls back to the module's default style. See [REFERENCE.md](REFERENCE.md) for style discovery methods to list valid style IDs before generation.

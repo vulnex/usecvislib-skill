@@ -1,0 +1,46 @@
+# USecVisLib — Claude Code Setup
+
+## MCP Server Configuration
+
+Add to your Claude Code MCP config (`~/.claude/mcp_servers.json` or project `.mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "usecvislib": {
+      "command": "usecvislib-mcp",
+      "args": ["serve"],
+      "env": {}
+    }
+  }
+}
+```
+
+## Skill Installation
+
+Install this skill so Claude Code loads `SKILL.md` as domain knowledge:
+
+```
+claude skill add /path/to/usecvislib
+```
+
+Or from a remote source if published to a skill registry.
+
+## Resource URIs
+
+With the MCP server running, Claude Code can read these resources directly:
+
+- `usecvislib://styles/list` — all available styles
+- `usecvislib://styles/{type}` — styles for a specific visualization type
+- `usecvislib://examples/{type}` — example config for each visualization type
+- `usecvislib://schema/{type}` — JSON schema for config validation
+- `usecvislib://version` — library version info
+
+## Permissions
+
+The MCP server performs **local file I/O only** (writing generated images to disk). Recommended permission settings:
+
+- Allow `generate_*` tools — they write image files to the working directory
+- Allow `analyze_*` tools — read-only analysis, return data
+- Allow `export_data` / `generate_report` — write output files
+- Review `batch_process` calls — may create many files at once

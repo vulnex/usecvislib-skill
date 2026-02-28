@@ -1,0 +1,54 @@
+{
+  "workflow": {
+    "name": "Binary Triage Pipeline",
+    "description": "Workflow config for analyzing a suspicious binary through the full triage pipeline"
+  },
+  "target": {
+    "path": "/samples/suspicious_binary.exe",
+    "description": "Suspicious PE binary found in quarantine"
+  },
+  "steps": [
+    {
+      "order": 1,
+      "tool": "get_binary_stats",
+      "params": {"file_path": "/samples/suspicious_binary.exe"},
+      "purpose": "Get file size, type, section headers, and basic metadata"
+    },
+    {
+      "order": 2,
+      "tool": "analyze_binary_entropy",
+      "params": {
+        "file_path": "/samples/suspicious_binary.exe",
+        "block_size": 256,
+        "style": "ba_default"
+      },
+      "purpose": "Identify packed or encrypted regions via entropy analysis"
+    },
+    {
+      "order": 3,
+      "tool": "analyze_binary_distribution",
+      "params": {
+        "file_path": "/samples/suspicious_binary.exe",
+        "style": "ba_default"
+      },
+      "purpose": "Examine byte frequency distribution for anomalous patterns"
+    },
+    {
+      "order": 4,
+      "tool": "analyze_binary_heatmap",
+      "params": {
+        "file_path": "/samples/suspicious_binary.exe",
+        "style": "ba_default"
+      },
+      "purpose": "Generate 2D heatmap of byte patterns across file offsets"
+    }
+  ],
+  "alternative": {
+    "tool": "analyze_binary_all",
+    "params": {
+      "file_path": "/samples/suspicious_binary.exe",
+      "style": "ba_default"
+    },
+    "purpose": "Run all four analyses (stats + entropy + distribution + heatmap) in a single call"
+  }
+}

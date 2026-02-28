@@ -1,0 +1,37 @@
+{
+  "gradient": {
+    "name": "Web Application Privilege Gradient",
+    "description": "Trust zones for a typical web application with CDN, app tier, and data stores"
+  },
+  "zones": {
+    "external": {"label": "External / Untrusted", "level": 0, "color": "#e74c3c"},
+    "dmz": {"label": "DMZ", "level": 1, "color": "#f39c12"},
+    "app_tier": {"label": "Application Tier", "level": 2, "color": "#3498db"},
+    "data_tier": {"label": "Data Tier", "level": 3, "color": "#2ecc71"},
+    "admin": {"label": "Admin / Management", "level": 4, "color": "#9b59b6"}
+  },
+  "components": {
+    "cdn": {"label": "CDN", "zone": "external", "type": "network"},
+    "waf": {"label": "WAF", "zone": "dmz", "type": "security"},
+    "load_balancer": {"label": "Load Balancer", "zone": "dmz", "type": "network"},
+    "web_app": {"label": "Web Application", "zone": "app_tier", "type": "service"},
+    "auth_service": {"label": "Auth Service", "zone": "app_tier", "type": "service"},
+    "api_gateway": {"label": "API Gateway", "zone": "app_tier", "type": "service"},
+    "user_db": {"label": "User Database", "zone": "data_tier", "type": "datastore"},
+    "session_store": {"label": "Session Store", "zone": "data_tier", "type": "datastore"},
+    "secrets_vault": {"label": "Secrets Vault", "zone": "admin", "type": "security"},
+    "admin_console": {"label": "Admin Console", "zone": "admin", "type": "service"}
+  },
+  "influences": [
+    {"from": "cdn", "to": "waf", "label": "HTTPS", "protocol": "tcp/443"},
+    {"from": "waf", "to": "load_balancer", "label": "Filtered HTTPS", "protocol": "tcp/443"},
+    {"from": "load_balancer", "to": "web_app", "label": "HTTP", "protocol": "tcp/8080"},
+    {"from": "web_app", "to": "auth_service", "label": "gRPC Auth", "protocol": "tcp/9090"},
+    {"from": "web_app", "to": "api_gateway", "label": "REST API", "protocol": "tcp/8443"},
+    {"from": "auth_service", "to": "user_db", "label": "SQL Query", "protocol": "tcp/5432"},
+    {"from": "auth_service", "to": "session_store", "label": "Redis", "protocol": "tcp/6379"},
+    {"from": "api_gateway", "to": "user_db", "label": "SQL Query", "protocol": "tcp/5432"},
+    {"from": "admin_console", "to": "secrets_vault", "label": "Vault API", "protocol": "tcp/8200"},
+    {"from": "admin_console", "to": "user_db", "label": "Admin SQL", "protocol": "tcp/5432"}
+  ]
+}

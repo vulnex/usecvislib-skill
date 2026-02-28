@@ -1,0 +1,70 @@
+{
+  "graph": {
+    "name": "Corporate Network Attack Graph",
+    "description": "Multi-zone network with lateral movement paths"
+  },
+  "hosts": [
+    {"id": "fw", "label": "Perimeter Firewall", "ip": "10.0.0.1", "zone": "external"},
+    {"id": "web", "label": "Web Server", "ip": "10.0.1.10", "zone": "dmz"},
+    {"id": "mail", "label": "Mail Server", "ip": "10.0.1.20", "zone": "dmz"},
+    {"id": "app", "label": "Application Server", "ip": "10.0.2.10", "zone": "internal"},
+    {"id": "db", "label": "Database Server", "ip": "10.0.2.20", "zone": "internal"},
+    {"id": "ad", "label": "Active Directory", "ip": "10.0.2.30", "zone": "internal"}
+  ],
+  "vulnerabilities": [
+    {"id": "v1", "label": "RCE in Web Framework - CVE-2024-1234", "cvss": 9.8, "affected_host": "web"},
+    {"id": "v2", "label": "SSRF via Mail Parsing - CVE-2024-2345", "cvss": 7.5, "affected_host": "mail"},
+    {"id": "v3", "label": "SQL Injection in API - CVE-2024-3456", "cvss": 8.6, "affected_host": "app"},
+    {"id": "v4", "label": "Privilege Escalation - CVE-2024-4567", "cvss": 7.8, "affected_host": "ad"},
+    {"id": "v5", "label": "Unpatched DB Engine - CVE-2024-5678", "cvss": 9.1, "affected_host": "db"}
+  ],
+  "privileges": [
+    {"id": "priv_web_shell", "label": "Web Shell Access"},
+    {"id": "priv_internal_net", "label": "Internal Network Access"},
+    {"id": "priv_db_read", "label": "Database Read Access"},
+    {"id": "priv_domain_admin", "label": "Domain Admin"}
+  ],
+  "services": [
+    {"id": "s1", "host": "web", "port": 443, "protocol": "https"},
+    {"id": "s2", "host": "web", "port": 80, "protocol": "http"},
+    {"id": "s3", "host": "mail", "port": 25, "protocol": "smtp"},
+    {"id": "s4", "host": "mail", "port": 993, "protocol": "imaps"},
+    {"id": "s5", "host": "app", "port": 8080, "protocol": "http"},
+    {"id": "s6", "host": "db", "port": 3306, "protocol": "mysql"},
+    {"id": "s7", "host": "ad", "port": 389, "protocol": "ldap"}
+  ],
+  "exploits": [
+    {
+      "id": "e1",
+      "label": "Exploit Web RCE",
+      "preconditions": ["v1"],
+      "postconditions": ["priv_web_shell"]
+    },
+    {
+      "id": "e2",
+      "label": "Pivot via SSRF",
+      "preconditions": ["v2", "priv_web_shell"],
+      "postconditions": ["priv_internal_net"]
+    },
+    {
+      "id": "e3",
+      "label": "Exploit SQL Injection",
+      "preconditions": ["v3", "priv_internal_net"],
+      "postconditions": ["priv_db_read"]
+    },
+    {
+      "id": "e4",
+      "label": "Escalate to Domain Admin",
+      "preconditions": ["v4", "priv_internal_net"],
+      "postconditions": ["priv_domain_admin"]
+    }
+  ],
+  "network_edges": [
+    {"from": "fw", "to": "web", "label": "HTTPS 443"},
+    {"from": "fw", "to": "mail", "label": "SMTP 25"},
+    {"from": "web", "to": "app", "label": "HTTP 8080"},
+    {"from": "mail", "to": "app", "label": "HTTP 8080"},
+    {"from": "app", "to": "db", "label": "MySQL 3306"},
+    {"from": "app", "to": "ad", "label": "LDAP 389"}
+  ]
+}
