@@ -10,6 +10,8 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 | `REFERENCE.md` | Complete tool catalog (49 tools), style discovery, integration methods |
 | `examples/` | Sample JSON configs for all 9 visualization types |
 | `agents/claude.md` | Claude Code setup (MCP config, resource URIs, permissions) |
+| `agents/cursor.md` | Cursor setup (MCP config, rules file) |
+| `agents/windsurf.md` | Windsurf setup (MCP config, Cascade rules) |
 | `agents/openai.yaml` | OpenAI Codex MCP dependency declaration |
 | `agents/openclaw.md` | OpenClaw setup (MCP config or ClawHub install) |
 
@@ -18,6 +20,8 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 | Agent | Setup File | Integration |
 |-------|-----------|-------------|
 | Claude Code | `agents/claude.md` | MCP server + skill install |
+| Cursor | `agents/cursor.md` | MCP server + rules file |
+| Windsurf | `agents/windsurf.md` | MCP server + Cascade rules |
 | OpenAI Codex | `agents/openai.yaml` | MCP dependency declaration |
 | OpenClaw | `agents/openclaw.md` | MCP config or ClawHub |
 | Any AgentSkills-compatible | — | Load `SKILL.md` as knowledge, connect tools via MCP |
@@ -41,10 +45,10 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
      │  Agent-agnostic guidance            │
      └──────┬──────────┬──────────┬───────┘
             │          │          │
-     ┌──────▼──┐  ┌────▼────┐  ┌─▼────────┐
-     │  Claude  │  │  Codex  │  │ OpenClaw  │  ← Agent adapters
-     │  Code    │  │         │  │           │
-     └─────────┘  └─────────┘  └───────────┘
+     ┌──────▼──┐  ┌────▼────┐  ┌──▼───┐  ┌───▼────┐  ┌─▼────────┐
+     │  Claude  │  │  Codex  │  │Cursor│  │Windsurf│  │ OpenClaw  │  ← Agents
+     │  Code    │  │         │  │      │  │        │  │           │
+     └─────────┘  └─────────┘  └──────┘  └────────┘  └───────────┘
 ```
 
 **Key insight:** Tool function names (e.g., `generate_attack_tree`) are library-defined, not agent-defined. Every agent connecting to the same USecVisLib backend sees the same function names. The skill's tool references are universal — only the connection method differs per agent.
