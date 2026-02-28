@@ -1,5 +1,7 @@
 # USecVisLib Skill
 
+[![GitHub](https://img.shields.io/github/license/vulnex/usecvislib-skill)](https://github.com/vulnex/usecvislib-skill)
+
 Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulnex/usecvislib) security visualizations — usable by any AI agent or as a standalone reference.
 
 ## Contents
@@ -22,6 +24,9 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 ### 1. Install prerequisites
 
 ```bash
+# Skill (https://github.com/vulnex/usecvislib-skill — this repo)
+# Clone or install via your agent's skill mechanism (see step 2)
+
 # Library (https://github.com/vulnex/usecvislib)
 pip install usecvislib
 
@@ -121,6 +126,14 @@ No AI agent is required. The knowledge applies to any USecVisLib integration met
 2. Document how the agent loads skill knowledge (equivalent of `SKILL.md` as a prompt)
 3. Document how the agent connects to tools (MCP server, direct API, etc.)
 4. No changes to `SKILL.md` or `REFERENCE.md` needed — they are agent-agnostic
+
+## Links
+
+| Resource | URL |
+|----------|-----|
+| This skill repo | <https://github.com/vulnex/usecvislib-skill> |
+| USecVisLib library | <https://github.com/vulnex/usecvislib> |
+| MCP server | <https://github.com/vulnex/usecvislib-mcp> |
 
 ## License
 

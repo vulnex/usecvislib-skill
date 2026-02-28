@@ -52,7 +52,7 @@ Thank you for your interest in contributing. This guide covers how to add new co
 
 ## Submitting Changes
 
-1. Fork the repository
+1. Fork the repository at <https://github.com/vulnex/usecvislib-skill>
 2. Create a feature branch from `main`
 3. Make your changes
 4. Verify all JSON examples are valid: `python3 -m json.tool examples/*.json`

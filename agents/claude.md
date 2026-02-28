@@ -24,7 +24,11 @@ Install this skill so Claude Code loads `SKILL.md` as domain knowledge and gains
 claude skill add /path/to/usecvislib
 ```
 
-Or from a remote source if published to a skill registry.
+Or from the GitHub repo:
+
+```
+claude skill add https://github.com/vulnex/usecvislib-skill
+```
 
 ## Resource URIs
 

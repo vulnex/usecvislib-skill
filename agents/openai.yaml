@@ -3,7 +3,8 @@
 
 interface: skill
 name: usecvislib
-version: "1.0"
+version: "1.2"
+source: https://github.com/vulnex/usecvislib-skill
 description: >
   Security visualization domain knowledge and workflow guidance
   for the USecVisLib library ecosystem.

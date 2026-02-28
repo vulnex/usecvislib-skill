@@ -1,5 +1,7 @@
 # USecVisLib — Cursor Setup
 
+> Skill repo: <https://github.com/vulnex/usecvislib-skill>
+
 ## MCP Server Configuration
 
 Add to your project-level `.cursor/mcp.json` (or global `~/.cursor/mcp.json`):

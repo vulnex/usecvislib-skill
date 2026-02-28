@@ -1,5 +1,7 @@
 # USecVisLib — Windsurf Setup
 
+> Skill repo: <https://github.com/vulnex/usecvislib-skill>
+
 ## MCP Server Configuration
 
 Add to your Windsurf MCP config (`~/.codeium/windsurf/mcp_config.json`):

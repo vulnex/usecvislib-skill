@@ -17,7 +17,13 @@ Then load the skill knowledge:
 claw skill install /path/to/usecvislib
 ```
 
-## Option 2: ClawHub Install
+## Option 2: Install from GitHub
+
+```
+claw skill install https://github.com/vulnex/usecvislib-skill
+```
+
+## Option 3: ClawHub Install
 
 If published to ClawHub:
 
