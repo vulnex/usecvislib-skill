@@ -4,16 +4,6 @@ Thank you for your interest in contributing. This guide covers how to add new co
 
 ## Ways to Contribute
 
-### Add a New Agent Adapter
-
-1. Create `agents/<agent-name>.md` (or `.yaml` for declarative formats)
-2. Include:
-   - MCP server configuration for that agent
-   - How the agent loads skill knowledge (equivalent of ingesting `SKILL.md`)
-   - How the agent connects to tools
-3. No changes to `SKILL.md` or `REFERENCE.md` are needed — they are agent-agnostic
-4. Update the agent table in `README.md`
-
 ### Add or Improve Examples
 
 - Place example configs in `examples/` as JSON files
@@ -61,7 +51,7 @@ Thank you for your interest in contributing. This guide covers how to add new co
 ## Architecture Principles
 
 - **Agent-agnostic core**: `SKILL.md` and `REFERENCE.md` must never contain agent-specific instructions
-- **Agent adapters are thin**: Each `agents/*.md` file only covers connection setup, not domain knowledge
+- **Agent setup lives in usecvislib-mcp**: MCP connection guides belong in the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo, not here
 - **Examples are self-contained**: Each JSON file should work independently without external dependencies
 - **Tool names are library-defined**: Never invent tool names — they come from the USecVisLib codebase
 

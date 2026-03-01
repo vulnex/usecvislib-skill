@@ -12,12 +12,7 @@ Domain knowledge and workflow guidance for [USecVisLib](https://github.com/vulne
 | `REFERENCE.md` | Complete tool catalog (49 tools), style discovery, integration methods, CI/CD examples |
 | `examples/` | Sample JSON configs for all 9 visualization types |
 | `CHANGELOG.md` | Version history and release notes |
-| `CONTRIBUTING.md` | Contribution guidelines for new agents, examples, and documentation |
-| `agents/claude.md` | Claude Code setup (MCP config, resource URIs, permissions) |
-| `agents/cursor.md` | Cursor setup (MCP config, rules file) |
-| `agents/windsurf.md` | Windsurf setup (MCP config, Cascade rules) |
-| `agents/openai.yaml` | OpenAI Codex MCP dependency declaration |
-| `agents/openclaw.md` | OpenClaw setup (MCP config or ClawHub install) |
+| `CONTRIBUTING.md` | Contribution guidelines for examples and documentation |
 
 ## Quick Start
 
@@ -44,15 +39,7 @@ npm install -g @mermaid-js/mermaid-cli
 
 ### 2. Configure your agent
 
-Follow the setup guide for your agent:
-
-| Agent | Setup Guide |
-|-------|-------------|
-| Claude Code | [`agents/claude.md`](agents/claude.md) |
-| Cursor | [`agents/cursor.md`](agents/cursor.md) |
-| Windsurf | [`agents/windsurf.md`](agents/windsurf.md) |
-| OpenAI Codex | [`agents/openai.yaml`](agents/openai.yaml) |
-| OpenClaw | [`agents/openclaw.md`](agents/openclaw.md) |
+See the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo for agent-specific MCP server setup (Claude Code, Cursor, Windsurf, OpenAI Codex, OpenClaw).
 
 ### 3. Verify
 
@@ -65,14 +52,16 @@ Once your agent connects, all 49 tools (e.g., `generate_attack_tree`, `analyze_b
 
 ## Supported Agents
 
-| Agent | Setup File | Integration |
-|-------|-----------|-------------|
-| Claude Code | `agents/claude.md` | MCP server + skill install |
-| Cursor | `agents/cursor.md` | MCP server + rules file |
-| Windsurf | `agents/windsurf.md` | MCP server + Cascade rules |
-| OpenAI Codex | `agents/openai.yaml` | MCP dependency declaration |
-| OpenClaw | `agents/openclaw.md` | MCP config or ClawHub |
-| Any AgentSkills-compatible | — | Load `SKILL.md` as knowledge, connect tools via MCP |
+| Agent | Integration |
+|-------|-------------|
+| Claude Code | MCP server + skill install |
+| Cursor | MCP server + rules file |
+| Windsurf | MCP server + Cascade rules |
+| OpenAI Codex | MCP dependency declaration |
+| OpenClaw | MCP config or ClawHub |
+| Any AgentSkills-compatible | Load `SKILL.md` as knowledge, connect tools via MCP |
+
+Agent-specific MCP configuration lives in the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo.
 
 ## Architecture
 
@@ -85,7 +74,7 @@ Once your agent connects, all 49 tools (e.g., `generate_attack_tree`, `analyze_b
             │          │          │
      ┌──────▼──┐  ┌────▼────┐  ┌─▼──────┐
      │MCP Server│  │   CLI   │  │REST API│  ← Integration layer
-     │(49 tools)│  │         │  │        │
+     │(49 tools)│  │         │  │        │  (agent setup in usecvislib-mcp)
      └──────┬───┘  └────┬────┘  └─┬──────┘
             │          │          │
      ┌──────▼──────────▼──────────▼───────┐
@@ -122,10 +111,11 @@ No AI agent is required. The knowledge applies to any USecVisLib integration met
 
 ## Adding Support for a New Agent
 
-1. Create `agents/<agent-name>.md` (or `.yaml`) with connection instructions
+Agent-specific MCP setup guides live in the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo. To add a new agent:
+
+1. Add a setup guide in the `usecvislib-mcp` repo with MCP connection instructions
 2. Document how the agent loads skill knowledge (equivalent of `SKILL.md` as a prompt)
-3. Document how the agent connects to tools (MCP server, direct API, etc.)
-4. No changes to `SKILL.md` or `REFERENCE.md` needed — they are agent-agnostic
+3. No changes to `SKILL.md` or `REFERENCE.md` needed — they are agent-agnostic
 
 ## Links
 
