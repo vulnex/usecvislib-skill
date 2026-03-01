@@ -272,7 +272,7 @@ Choose styles based on the target audience:
 | Pentest Report | `*_neon` | High contrast, emphasizes severity |
 | Academic / Research | `*_blueprint` | Technical blueprint aesthetic |
 
-Style ID format: `{module}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`).
+Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`).
 
 To discover all available styles, call the generation tool with an invalid style ID — the error response lists valid options. See [REFERENCE.md](REFERENCE.md) for the full style discovery methods per integration.
 

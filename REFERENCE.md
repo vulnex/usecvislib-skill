@@ -15,7 +15,7 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 | `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones`, `components`, `influences` | Image file path |
 | `generate_component_diagram` | Generate layered component diagram | Config dict with `diagram`, `layers`, `components`, `connections` | Image file path |
 | `generate_dependency_graph` | Generate module dependency graph | Config dict with `graph`, `modules`, `dependencies` | Image file path |
-| `generate_custom_diagram` | Generate freeform custom diagram | Config dict with `diagram`, `nodes`, `edges`, `groups` | Image file path |
+| `generate_custom_diagram` | Generate freeform custom diagram | Config dict with `diagram`, `nodes`, `edges`, optional `groups` | Image file path |
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `style` | Dict with paths to entropy, distribution, heatmap images + stats |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
