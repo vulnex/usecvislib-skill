@@ -10,7 +10,7 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 |---|---|---|---|
 | `generate_attack_tree` | Generate attack tree visualization | Config dict with `tree`, `nodes`, `edges` | Image file path |
 | `generate_attack_graph` | Generate attack graph visualization | Config dict with `graph`, `hosts`, `vulnerabilities`, `exploits` | Image file path |
-| `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `dataflows` | Image file path |
+| `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `externals`, `dataflows` | Image file path |
 | `generate_cloud_diagram` | Generate cloud architecture diagram | Config dict with `diagram`, `nodes`, `edges`, optional `clusters` | Image file path |
 | `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones`, `components`, `influences` | Image file path |
 | `generate_component_diagram` | Generate layered component diagram | Config dict with `diagram`, `layers`, `components`, `connections` | Image file path |

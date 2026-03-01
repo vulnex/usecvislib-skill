@@ -98,6 +98,9 @@ Agent-specific MCP configuration lives in the [usecvislib-mcp](https://github.co
 - **Workflow Orchestration** — 4 multi-step workflows: Comprehensive Security Assessment, Binary Triage Pipeline, Cloud Security Review, Attack Surface Mapping
 - **Export and Output Guidance** — data export formats, report generation, batch processing, Mermaid conversion
 - **Auto-Detection Guidance** — config type detection, CVSS version detection, style fallback behavior
+- **Validation and Error Handling** — validation tools and common error resolution
+- **Performance Guidance** — config size limits, processing expectations, memory considerations
+- **Troubleshooting** — MCP connection issues, generation failures, config debugging
 
 ## Using Without an Agent
 
