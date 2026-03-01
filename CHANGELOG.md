@@ -2,6 +2,18 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
+## [1.3] - 2026-03-01
+
+### Changed
+- Moved agent adapter files (`agents/`) to the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo — MCP connection setup belongs with the MCP server package
+- Updated README.md and CONTRIBUTING.md to link to usecvislib-mcp for agent setup
+
+### Fixed
+- Binary analysis style prefix in example: `ba_default` → `bv_default` to match the actual library prefix
+- `generate_cloud_diagram` input in REFERENCE.md: marked `clusters` as optional (was incorrectly implied as required)
+- Added version field to SKILL.md YAML frontmatter
+- Linked MCP prompts claim in REFERENCE.md to usecvislib-mcp repo (prompts are defined there, not here)
+
 ## [1.2] - 2026-02-28
 
 ### Added

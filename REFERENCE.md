@@ -11,7 +11,7 @@ Complete tool catalog and integration reference for the USecVisLib library ecosy
 | `generate_attack_tree` | Generate attack tree visualization | Config dict with `tree`, `nodes`, `edges` | Image file path |
 | `generate_attack_graph` | Generate attack graph visualization | Config dict with `graph`, `hosts`, `vulnerabilities`, `exploits` | Image file path |
 | `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `dataflows` | Image file path |
-| `generate_cloud_diagram` | Generate cloud architecture diagram | Config dict with `diagram`, `nodes`, `edges`, `clusters` | Image file path |
+| `generate_cloud_diagram` | Generate cloud architecture diagram | Config dict with `diagram`, `nodes`, `edges`, optional `clusters` | Image file path |
 | `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones`, `components`, `influences` | Image file path |
 | `generate_component_diagram` | Generate layered component diagram | Config dict with `diagram`, `layers`, `components`, `connections` | Image file path |
 | `generate_dependency_graph` | Generate module dependency graph | Config dict with `graph`, `modules`, `dependencies` | Image file path |
@@ -139,7 +139,7 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + agent config | 49 tools, 15 resources, 6 prompts |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 49 tools, 15 resources, [6 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Direct function calls |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvislib <command>` |
 | **REST API** | Web apps, language-agnostic clients | `usecvislib serve --port 8080` | HTTP endpoints |
