@@ -1,6 +1,6 @@
 ---
 name: usecvislib
-version: "1.3"
+version: "1.4"
 description: Expert guidance for generating security visualizations with the USecVisLib library ecosystem
 ---
 
@@ -25,8 +25,14 @@ Match the security question to the right visualization type and tools.
 | What's the system architecture? | Component Diagram | `generate_component_diagram` | `validate_component_diagram`, `get_component_diagram_stats` |
 | How do modules depend on each other? | Dependency Graph | `generate_dependency_graph` | `validate_dependency_graph`, `get_dependency_graph_stats` |
 | Custom topology or flowchart? | Custom Diagram | `generate_custom_diagram` | `validate_custom_diagram`, `get_custom_diagram_stats`, `list_shapes` |
+| Where are our detection and mitigation gaps? | Kill Chain / MITRE ATT&CK | `generate_kill_chain` | `validate_kill_chain`, `get_kill_chain_stats`, `analyze_kill_chain_coverage` |
+| What happened during the incident, and when? | Incident Timeline | `generate_incident_timeline` | `validate_incident_timeline`, `get_incident_timeline_stats` |
+| Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
+| What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 49-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 63-tool catalog with parameters and return types.
+
+To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
 ---
 
@@ -46,7 +52,10 @@ Structure: hierarchical goal decomposition with AND/OR gates.
 ```json
 {
   "tree": {"name": "...", "root": "Root Goal", "params": {"rankdir": "TB"}},
-  "nodes": {"Root Goal": {"shape": "oval", "fillcolor": "#e74c3c"}},
+  "nodes": {
+    "Root Goal": {"shape": "oval", "fillcolor": "#e74c3c"},
+    "Sub Goal": {"fillcolor": "#3498db", "cvss": 7.5}
+  },
   "edges": {"Root Goal": [{"to": "Sub Goal", "label": "OR"}]}
 }
 ```
@@ -77,6 +86,10 @@ Structure: network topology with hosts, vulnerabilities, exploits.
   "vulnerabilities": [
     {"id": "v1", "label": "RCE - CVE-2024-1234", "cvss": 9.8, "affected_host": "web"},
     {"id": "v2", "label": "SQLi - CVE-2024-5678", "cvss": 8.6, "affected_host": "app"}
+  ],
+  "privileges": [
+    {"id": "priv_web_shell", "label": "Web Shell", "host": "web", "level": "user"},
+    {"id": "priv_db_read", "label": "DB Read", "host": "db", "level": "user"}
   ],
   "services": [
     {"id": "s1", "host": "web", "port": 443, "protocol": "https"},
@@ -137,16 +150,20 @@ Structure: nodes with provider icons, edges, optional clusters.
 
 - **Providers**: AWS, GCP, Azure, etc. (use `list_cloud_providers` to discover)
 - **Icons**: Provider-specific icon paths (use `search_cloud_icons` or `list_cloud_icons`)
-- **Clusters**: Group nodes by VPC, subnet, region
+- **Clusters**: Group nodes by VPC, subnet or region. A cluster holds its own node objects (not ID references), and clusters do not nest
 - **Direction**: TB (top-bottom), LR (left-right)
 - **Config keys**: `diagram`, `nodes` (with `icon` field), `edges`
-- **Optional fields**: `clusters` (group nodes by VPC, subnet, or region with nested node lists)
+- **Optional fields**: `clusters` (each with `id`, `label` and a `nodes` list of full node objects)
 
 ```json
 {
   "diagram": {"title": "...", "direction": "TB"},
-  "nodes": [{"id": "lb", "icon": "aws.network.ELB", "label": "Load Balancer"}],
-  "edges": [{"from": "lb", "to": "web", "label": "HTTPS"}]
+  "nodes": [{"id": "users", "icon": "aws.general.Users", "label": "Users"}],
+  "clusters": [
+    {"id": "public", "label": "Public Subnet",
+     "nodes": [{"id": "lb", "icon": "aws.network.ELB", "label": "Load Balancer"}]}
+  ],
+  "edges": [{"from": "users", "to": "lb", "label": "HTTPS"}]
 }
 ```
 
@@ -165,8 +182,14 @@ Structure: trust zones with components and cross-zone influences.
 ```json
 {
   "gradient": {"name": "...", "description": "..."},
-  "zones": {"external": {"label": "External", "level": 0}},
-  "components": {"cdn": {"label": "CDN", "zone": "external"}},
+  "zones": {
+    "external": {"label": "External", "level": 0},
+    "dmz": {"label": "DMZ", "level": 1}
+  },
+  "components": {
+    "cdn": {"label": "CDN", "zone": "external"},
+    "web_app": {"label": "Web App", "zone": "dmz"}
+  },
   "influences": [{"from": "cdn", "to": "web_app", "label": "HTTPS"}]
 }
 ```
@@ -175,27 +198,25 @@ See [examples/privilege_gradient_web.json](examples/privilege_gradient_web.json)
 
 ### Component Diagrams
 
-Structure: layered architecture with ordered components and typed connections.
+Structure: ordered layers, each holding its components, plus typed connections.
 
-- **Layers**: Define presentation, logic, and data tiers with `order` (rendering priority) and `color`
-- **Components**: Assign each to a layer; include `type` (service, database, queue, cache, etc.)
-- **Connections**: Typed links between components (`sync`, `async`, `data`, `event`)
-- **Validation**: `validate_component_diagram` checks for orphan components and missing layers
-- **Config keys**: `diagram`, `layers` (with `order` and `color`), `components` (with `layer` and `type`), `connections`
+- **Layers**: A list, drawn top to bottom by `order`; each layer lists its own `components`
+- **Components**: `id`, `name`, `type` (frontend, service, database, cache, storage, queue, external_service, cli) and optional `tech`
+- **Connections**: `from`/`to` component IDs with a `style`: sync, async, bidirectional or event
+- **Validation**: `validate_component_diagram` reports undefined components, unknown types and styles
+- **Config keys**: `title`, `layers`, `connections`
 
 ```json
 {
-  "diagram": {"name": "...", "description": "..."},
-  "layers": {
-    "presentation": {"label": "Presentation", "order": 1, "color": "#3498db"},
-    "logic": {"label": "Business Logic", "order": 2, "color": "#2ecc71"}
-  },
-  "components": {
-    "web_ui": {"label": "Web UI", "layer": "presentation", "type": "service"},
-    "api": {"label": "API Server", "layer": "logic", "type": "service"}
-  },
+  "title": "Three-Tier Web Application",
+  "layers": [
+    {"name": "Presentation", "order": 1,
+     "components": [{"id": "web_ui", "name": "Web UI", "type": "frontend", "tech": "React"}]},
+    {"name": "Business Logic", "order": 2,
+     "components": [{"id": "api", "name": "API Server", "type": "service"}]}
+  ],
   "connections": [
-    {"from": "web_ui", "to": "api", "label": "REST", "type": "sync"}
+    {"from": "web_ui", "to": "api", "label": "REST", "style": "sync"}
   ]
 }
 ```
@@ -206,21 +227,21 @@ See [examples/component_diagram_layered.json](examples/component_diagram_layered
 
 Structure: modules with dependency relationships and metadata.
 
-- **Modules**: Include `sloc` (size), `language`, and optional `version` for sizing/coloring nodes
-- **Dependencies**: Typed relationships (`import`, `runtime`, `dev`, `optional`) between modules
-- **Cycles**: `validate_dependency_graph` detects circular dependencies
+- **Modules**: A list of `id`, `name`, optional `group` (drawn as a cluster), `sloc` (node size) and `version`; mark third-party modules `external`
+- **Dependencies**: `from`/`to` module IDs with a `type` (e.g. import, framework, runtime) and optional `weight` (light, medium, heavy)
+- **Cycles**: List known cycles under `circular`; they are highlighted
 - **Stats**: `get_dependency_graph_stats` returns module count, edge count, and connectivity metrics
-- **Config keys**: `graph`, `modules` (with `sloc`, `language`), `dependencies` (with `type`)
+- **Config keys**: `title`, `modules`, `dependencies`, optional `circular`
 
 ```json
 {
-  "graph": {"name": "...", "description": "..."},
-  "modules": {
-    "core": {"label": "Core Library", "sloc": 2400, "language": "python"},
-    "api": {"label": "API Layer", "sloc": 1800, "language": "python"}
-  },
+  "title": "...",
+  "modules": [
+    {"id": "core", "name": "Core Library", "group": "app", "sloc": 2400},
+    {"id": "api", "name": "API Layer", "group": "app", "sloc": 1800}
+  ],
   "dependencies": [
-    {"from": "api", "to": "core", "type": "import", "label": "core models"}
+    {"from": "api", "to": "core", "type": "import", "weight": "heavy"}
   ]
 }
 ```
@@ -229,35 +250,135 @@ See [examples/dependency_graph_modules.json](examples/dependency_graph_modules.j
 
 ### Custom Diagrams
 
-Structure: freeform nodes, edges, and optional groups for any topology or flowchart.
+Structure: a schema of node and edge types, then typed nodes and edges, with optional clusters.
 
-- **Nodes**: Define `shape` (box, oval, diamond, hexagon, cylinder, parallelogram), `fillcolor`, `label`
-- **Edges**: Connect nodes with optional `label`, `style` (solid, dashed, dotted), and `color`
-- **Groups**: Cluster nodes into named subgraphs with `label` and `color`
-- **Layout**: Set `rankdir` (TB, BT, LR, RL) in the diagram params
-- **Validation**: `validate_custom_diagram` checks for dangling edge references
-- **Config keys**: `diagram`, `nodes`, `edges`
-- **Optional fields**: `groups` (cluster nodes into named subgraphs with `label`, `color`, and `nodes` list)
+- **Schema**: `schema.nodes.<type>` sets `shape` (rectangle, ellipse, diamond, cylinder, parallelogram, note, and 100+ more via `list_shapes`), `style` (fillcolor, fontcolor), `required_fields` and `label_template`; `schema.edges.<type>` sets `style`, `color` and `label_field`
+- **Nodes**: A list of `id`, `type` (a schema node type) and the fields the type requires
+- **Edges**: A list of `from`, `to`, `type` (a schema edge type) and optional `label`
+- **Clusters**: `id`, `label`, `nodes` (IDs) and optional `parent` for nesting
+- **Layout**: `diagram.layout` (hierarchical, swimlane, force, circular, grid, radial, compact, sfdp) and `direction` (TB, BT, LR, RL)
+- **Validation**: `validate_custom_diagram` checks nodes against the schema and edge references
+- **Config keys**: `diagram`, `schema`, `nodes`, `edges`, optional `clusters`
 
 ```json
 {
-  "diagram": {"name": "...", "params": {"rankdir": "TB"}},
-  "nodes": {
-    "start": {"label": "Start", "shape": "oval", "fillcolor": "#2ecc71"},
-    "decision": {"label": "Valid?", "shape": "diamond", "fillcolor": "#f39c12"},
-    "process": {"label": "Process", "shape": "box", "fillcolor": "#3498db"}
+  "diagram": {"title": "...", "layout": "hierarchical", "direction": "TB"},
+  "schema": {
+    "nodes": {
+      "step": {"shape": "rectangle", "required_fields": ["name"],
+               "style": {"fillcolor": "#3498DB", "fontcolor": "white"}, "label_template": "{name}"},
+      "decision": {"shape": "diamond", "required_fields": ["name"],
+                   "style": {"fillcolor": "#F39C12", "fontcolor": "white"}, "label_template": "{name}"}
+    },
+    "edges": {"flow": {"style": "solid", "color": "#333333", "label_field": "label"}}
   },
-  "edges": [
-    {"from": "start", "to": "decision", "label": "input"},
-    {"from": "decision", "to": "process", "label": "yes", "style": "solid"}
+  "nodes": [
+    {"id": "triage", "type": "step", "name": "Triage"},
+    {"id": "critical", "type": "decision", "name": "Critical?"}
   ],
-  "groups": [
-    {"id": "validation", "label": "Validation Phase", "nodes": ["start", "decision"]}
-  ]
+  "edges": [{"from": "triage", "to": "critical", "type": "flow", "label": "classified"}],
+  "clusters": [{"id": "detect", "label": "Detection", "nodes": ["triage", "critical"]}]
 }
 ```
 
 See [examples/custom_diagram_flowchart.json](examples/custom_diagram_flowchart.json) for a full incident response flowchart.
+
+### Kill Chains / MITRE ATT&CK
+
+Structure: techniques placed in phase columns, colored by detection and mitigation coverage.
+
+- **Framework**: `kill_chain` (Lockheed Martin's 7 phases), `attack` (MITRE ATT&CK tactics) or `custom` with your own `phases` list
+- **Techniques**: Keyed by ID (e.g. `T1566.001`) with `name`, `phase`, `severity`, `detected`, `mitigated`, and optional `detection`/`mitigation` notes
+- **Incidents**: Ordered technique IDs per incident draw the attack path across phases
+- **Gaps**: `analyze_kill_chain_coverage` lists undetected, unmitigated and critical-gap techniques; `get_kill_chain_stats` returns coverage percentages
+- **Honesty rule**: Mark a technique `detected` only if an alert would fire today
+- **Config keys**: `killchain`, `techniques`, optional `incidents`
+
+```json
+{
+  "killchain": {"name": "...", "framework": "custom", "phases": ["Access", "Collection", "Exfiltration"]},
+  "techniques": {
+    "IN-01": {"name": "Valid Accounts", "phase": "Access", "severity": "high", "detected": true, "mitigated": false}
+  },
+  "incidents": [{"id": "INC-1", "name": "...", "techniques": ["IN-01"]}]
+}
+```
+
+See [examples/kill_chain_apt_intrusion.json](examples/kill_chain_apt_intrusion.json) for a full APT intrusion mapped to ATT&CK.
+
+### Incident Timelines
+
+Structure: timestamped events in lanes, with response-phase bands.
+
+- **Events**: ISO-8601 `timestamp`, `title`, `severity` (critical, high, medium, low, info), `lane` (actor or system); optional `duration` (e.g. `"45m"`), `technique` (ATT&CK ID) and `source`
+- **Phases**: Bands with `name`, `start`, `end`, `color`. Phase names containing "detect", "contain" and "recover"/"eradicat"/"resolution" give `time_to_detect`, `time_to_contain` and `time_to_resolve`, measured from the first event
+- **Modes**: `swimlane` (lanes), `gantt` (overlap), `vertical` (report-friendly), `compact` (dense)
+- **Lanes**: Keep to 3-6 actors or systems
+- **Config keys**: `incident`, `events`, optional `phases`
+
+```json
+{
+  "incident": {"name": "...", "id": "INC-2026-0088"},
+  "phases": [{"name": "Detection", "start": "2026-02-03T14:00:00Z", "end": "2026-02-03T14:45:00Z"}],
+  "events": [
+    {"id": "E1", "timestamp": "2026-02-03T13:10:00Z", "title": "Phishing link clicked",
+     "severity": "high", "lane": "Finance User", "technique": "T1566.002"}
+  ]
+}
+```
+
+See [examples/incident_timeline_ransomware.json](examples/incident_timeline_ransomware.json) for a full ransomware incident.
+
+### Vulnerability Dependency Trees
+
+Structure: package dependency tree with CVEs attached to the affected packages.
+
+- **Dependencies**: Keyed by package ID with `name`, `version`, `direct` and the list of package IDs it depends on
+- **Vulnerabilities**: Per package: `id` (CVE/GHSA), `severity`, `cvss`, `fixed_version`, `exploited` (known exploited) and `cwe`. SCA output from OSV-Scanner, Grype or npm audit maps onto these fields
+- **Roots**: `root_packages`, or inferred as the packages nothing depends on
+- **Modes**: `tree` (everything), `vulnerable_only` (paths to any CVE), `critical_path` (paths to high and critical CVEs; best for reports)
+- **Prioritize**: `get_vuln_tree_stats` returns exposed roots, exploited CVEs, max CVSS and the fixed versions to upgrade to
+- **Config keys**: `vulntree`, `dependencies`
+
+```json
+{
+  "vulntree": {"name": "...", "root_packages": ["app"]},
+  "dependencies": {
+    "app": {"name": "app", "version": "1.0.0", "direct": true, "dependencies": ["log4j-core"]},
+    "log4j-core": {"name": "log4j-core", "version": "2.14.1", "dependencies": [],
+      "vulnerabilities": [{"id": "CVE-2021-44228", "severity": "critical", "cvss": 10.0,
+                           "fixed_version": "2.17.1", "exploited": true}]}
+  }
+}
+```
+
+See [examples/vuln_tree_log4shell.json](examples/vuln_tree_log4shell.json) for a full Log4Shell exposure.
+
+### MAESTRO (Agentic AI Threat Models)
+
+Structure: agents and assets mapped onto MAESTRO's 7 layers, with threats from a built-in catalog.
+
+- **Layers**: foundation-models, data-operations, agent-frameworks, infrastructure, observability, security, agent-ecosystem
+- **Patterns**: `architecture.patterns` (e.g. single-agent, multi-agent, task-oriented) add pattern-specific threats
+- **Agents**: `id`, `name`, `type`, `autonomy`, the `layers` each one touches, and its `tools`
+- **Assets**: `id`, `name`, `layer`, `sensitivity`, optional `owner_agent`
+- **Threats**: `catalog.mode = "auto"` populates them (tagged with MITRE ATT&CK, OWASP and NIST AI RMF); override catalog entries in `threats` with `target`, `severity`, `status` (identified, in-progress, mitigated, accepted, not-applicable) and `mitigations`
+- **Views**: `layered` (the 7-layer stack), `graph` (agents and cross-layer attack chains), `heatmap` (layer x severity)
+- **Hand-off**: `export_maestro` converts the model to a STRIDE threat model, attack graph or privilege gradient config
+- **Config keys**: `meta`, `architecture`, `agents`, `assets`, optional `threats`, `mitigations`, `catalog`
+
+```json
+{
+  "meta": {"name": "...", "owner": "Security Team"},
+  "architecture": {"patterns": ["single-agent", "task-oriented"]},
+  "agents": [{"id": "support_agent", "name": "Support Agent", "type": "task-oriented", "autonomy": "reactive",
+              "layers": ["foundation-models", "data-operations", "agent-frameworks"], "tools": ["kb-retrieval"]}],
+  "assets": [{"id": "kb", "name": "Knowledge Base", "layer": "data-operations", "sensitivity": "medium"}],
+  "catalog": {"mode": "auto"}
+}
+```
+
+See [examples/maestro_multi_agent_support.json](examples/maestro_multi_agent_support.json) for a full multi-agent customer support system.
 
 ---
 
@@ -272,9 +393,20 @@ Choose styles based on the target audience:
 | Pentest Report | `*_neon` | High contrast, emphasizes severity |
 | Academic / Research | `*_blueprint` | Technical blueprint aesthetic |
 
-Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`).
+Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`). Prefixes: `at` attack tree, `ag` attack graph, `tm` threat model, `bv` binary, `cd` custom and component diagrams, `pg` privilege gradient, `dg` dependency graph, `kc` kill chain, `tl` timeline, `vt` vulnerability tree, `ma` MAESTRO.
 
-To discover all available styles, call the generation tool with an invalid style ID — the error response lists valid options. See [REFERENCE.md](REFERENCE.md) for the full style discovery methods per integration.
+Not every module has every style. Read the MCP resource `usecvislib://styles/{type}` for the exact list, or compare them visually in the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**. An unknown style ID does not raise an error: the library logs a warning and falls back to the module's default.
+
+### Render Engines
+
+The graph tools render with Graphviz by default. Pass `render_engine="svg"` for USecVisLib's built-in SVG engine:
+
+- **Use it for**: interactive, self-contained SVG to embed in web pages or reports (PNG and PDF are also available)
+- **Styles**: `sv_*` presets (`sv_default`, `sv_dark`, `sv_corporate`, `sv_minimal`, plus `sv_security`, `sv_neon` or `sv_print` depending on the module). Leaving `style` at the tool default picks `sv_default`
+- **Available for**: attack trees, attack graphs, threat models (DFD only), component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view
+- **Not available**: `dot` output, privilege gradients, binary analysis, the MAESTRO `layered` and `heatmap` views
+
+`shine=True` restyles Graphviz SVG output (modern fonts, drop shadows, hover emphasis). It needs `format="svg"` with the Graphviz engine.
 
 ---
 
@@ -324,6 +456,30 @@ Network-centric attack surface analysis.
 5. **Inversions**: `detect_privilege_inversions` for trust boundary violations
 6. **Comparison**: `compare_visualizations` to diff against previous assessment
 
+### Workflow 5: Incident Response Report
+
+From raw IR notes to an executive-ready chronology and gap analysis.
+
+1. **Timeline**: `generate_incident_timeline` from the event log; `mode="vertical"` for reports, `swimlane` for the war room
+2. **Metrics**: `get_incident_timeline_stats` for time to detect, contain and resolve
+3. **Kill Chain**: Map the observed techniques with `generate_kill_chain` (`framework="attack"`), one incident path
+4. **Gaps**: `analyze_kill_chain_coverage` to list what was not detected or mitigated
+5. **Follow-up**: Use an attack tree (`generate_attack_tree`) for the critical gaps to plan controls
+
+### Workflow 6: Software Supply-Chain Review
+
+1. **Tree**: Build `dependencies` from your SCA tool output; `validate_vuln_tree`
+2. **Exposure**: `get_vuln_tree_stats` for exposed roots, exploited CVEs and fixed versions
+3. **Report**: `generate_vuln_tree` with `mode="critical_path"` to show only paths to high and critical CVEs
+4. **Fix order**: Exploited CVEs in direct dependencies first, then exploited transitive ones, then by CVSS
+
+### Workflow 7: Agentic AI Threat Model
+
+1. **Model**: Describe agents, tools and data stores in a MAESTRO config; `validate_maestro_threat_model`
+2. **Review**: `get_maestro_stats` for unmitigated threats by layer and severity
+3. **Visualize**: `generate_maestro_threat_model` with `view="layered"` for the architecture, `graph` for cross-layer attack chains
+4. **Hand off**: `export_maestro` with `target="stride"` and feed the result to `generate_threat_model`; `attack_graph` and `privilege_gradient` work the same way
+
 ---
 
 ## 5. Export and Output Guidance
@@ -351,7 +507,7 @@ Network-centric attack surface analysis.
 - Set `max_workers` based on system resources (default: 4, max: 8)
 - Each config is subject to the same size limits as individual tool calls (10 MB max)
 - Returns summary with success/failure counts per file
-- Supported types: `attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`
+- Supported types: `attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`
 
 ### Mermaid Export (`convert_to_mermaid`)
 
@@ -382,7 +538,7 @@ Returns score, severity rating (None/Low/Medium/High/Critical), and parsed vecto
 
 ### Style Fallback
 
-If a specified style ID is not found, the library falls back to the module's default style. See [REFERENCE.md](REFERENCE.md) for style discovery methods to list valid style IDs before generation.
+If a specified style ID is not found, the library logs a warning and falls back to the module's default style. Check the ID against the MCP resource `usecvislib://styles/{type}` (see [REFERENCE.md](REFERENCE.md)) before generation.
 
 ---
 
@@ -413,7 +569,8 @@ image_path = generate_attack_tree(config)
 | `Circular dependency detected: a -> b -> a` | Dependency graph has a cycle | Remove or restructure the circular dependency |
 | `Unknown icon: 'aws.foo.Bar'` | Cloud diagram references a non-existent provider icon | Use `search_cloud_icons` to find the correct icon path |
 | `Zone 'x' referenced by component but not defined` | Privilege gradient component points to undefined zone | Add the zone to the `zones` object or fix the zone reference |
-| `Orphan component: 'x' has no connections` | Component diagram has isolated components | Add connections or remove the orphan component |
+| `Connection from 'x' references undefined component` | Component diagram connection points to a component no layer defines | Define the component inside a layer's `components` list |
+| `Component 'x' has unknown type 'y'` | Component `type` is not a supported type | Use frontend, service, database, cache, storage, queue, external_service or cli |
 
 ### Warnings vs Errors
 
@@ -478,6 +635,8 @@ Always resolve errors before calling the generation tool. Warnings can be review
 | Empty or blank image output | Config is valid but contains no renderable elements | Check that nodes/components are defined, not just metadata |
 | `FileNotFoundError` on binary analysis | Binary file path is wrong or inaccessible | Use an absolute path; verify the file exists and is readable |
 | Style not applied | Invalid style ID, fell back to default | Use style discovery to list valid IDs (see [REFERENCE.md](REFERENCE.md)) |
+| `StyleEngineMismatchError` | An `sv_*` style with the Graphviz engine, or a Graphviz style with `render_engine="svg"` | Pair `sv_*` styles with `render_engine="svg"` and module styles with Graphviz |
+| `EngineNotSupportedError` | `render_engine="svg"` on a module or view it does not cover | See [Render Engines](#render-engines) for the supported list |
 | `PermissionError` writing output | Output directory is not writable | Check directory permissions; ensure the working directory is writable |
 | Mermaid rendering fails | `render_mermaid` requires a Mermaid CLI (`mmdc`) | Install via `npm install -g @mermaid-js/mermaid-cli` |
 

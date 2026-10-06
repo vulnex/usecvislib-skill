@@ -1,43 +1,56 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem.
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (63 tools).
+
+Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
 ---
 
-## Generation Tools (10)
+## Generation Tools (14)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
 | `generate_attack_tree` | Generate attack tree visualization | Config dict with `tree`, `nodes`, `edges` | Image file path |
 | `generate_attack_graph` | Generate attack graph visualization | Config dict with `graph`, `hosts`, `vulnerabilities`, `exploits` | Image file path |
-| `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `externals`, `dataflows` | Image file path |
+| `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `externals`, `dataflows`; optional `engine` (usecvislib or pytm) | Image file path |
 | `generate_cloud_diagram` | Generate cloud architecture diagram | Config dict with `diagram`, `nodes`, `edges`, optional `clusters` | Image file path |
 | `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones`, `components`, `influences` | Image file path |
-| `generate_component_diagram` | Generate layered component diagram | Config dict with `diagram`, `layers`, `components`, `connections` | Image file path |
-| `generate_dependency_graph` | Generate module dependency graph | Config dict with `graph`, `modules`, `dependencies` | Image file path |
-| `generate_custom_diagram` | Generate freeform custom diagram | Config dict with `diagram`, `nodes`, `edges`, optional `groups` | Image file path |
+| `generate_component_diagram` | Generate layered component diagram | Config dict with `title`, `layers` (each with `components`), `connections` | Image file path |
+| `generate_dependency_graph` | Generate module dependency graph | Config dict with `title`, `modules`, `dependencies`, optional `circular` | Image file path |
+| `generate_custom_diagram` | Generate schema-driven custom diagram | Config dict with `diagram`, `schema`, `nodes`, `edges`, optional `clusters` | Image file path |
+| `generate_kill_chain` | Generate kill chain / MITRE ATT&CK view | Config dict with `killchain`, `techniques`, optional `incidents` | Image file path |
+| `generate_incident_timeline` | Generate incident timeline | Config dict with `incident`, `events`, optional `phases`; `mode` (swimlane, gantt, vertical, compact) | Image file path |
+| `generate_vuln_tree` | Generate vulnerability dependency tree | Config dict with `vulntree`, `dependencies`; `mode` (tree, vulnerable_only, critical_path) | Image file path |
+| `generate_maestro_threat_model` | Generate MAESTRO agentic-AI threat model | Config dict with `meta`, `architecture`, `agents`, `assets`; `view` (layered, graph, heatmap) | Image file path |
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `style` | Dict with paths to entropy, distribution, heatmap images + stats |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
-Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `style` parameters (e.g., `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets. `analyze_binary_all` accepts `file_path` and optional `style`. `render_mermaid` accepts Mermaid text with optional `format`, `theme`, `background`, `width`, and `height`.
+Visualization generators accept optional `format` (png, svg, pdf, and dot for Graphviz output) and `style` (e.g. `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
+
+**Engine options**:
+
+| Parameter | Values | Available on |
+|---|---|---|
+| `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view) |
+| `shine` | `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
 
 ---
 
-## Analysis Tools (32)
+## Analysis Tools (42)
 
 ### Attack Tree Analysis
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_attack_tree` | Validate attack tree config structure | Config dict | Validation result with errors/warnings |
+| `validate_attack_tree` | Validate attack tree config structure | Config dict | Validation result with errors |
 | `get_attack_tree_stats` | Get tree statistics | Config dict | Node count, depth, gate distribution |
-| `build_attack_tree_from_spec` | Build tree config from text specification | Text spec string | Config dict |
+| `build_attack_tree_from_spec` | Build and render a tree from structured parts | `name`, `root`, `nodes` list, `edges` list, optional `format`, `style` | Image file path |
 
 ### Attack Graph Analysis
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_attack_graph` | Validate attack graph config structure | Config dict | Validation result with errors/warnings |
+| `validate_attack_graph` | Validate attack graph config structure | Config dict | Validation result with errors |
 | `get_attack_graph_stats` | Get graph statistics | Config dict | Node/edge counts, zone distribution |
 | `find_attack_paths` | Find all paths between two nodes | Config dict, `source`, `target`, optional `max_paths`, `max_depth` | List of paths with cumulative CVSS |
 | `analyze_critical_nodes` | Identify critical infrastructure nodes | Config dict, optional `top_n` | Ranked list of critical nodes |
@@ -48,7 +61,7 @@ Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_threat_model` | Validate threat model config structure | Config dict | Validation result with errors/warnings |
+| `validate_threat_model` | Validate threat model config structure | Config dict | Validation result with errors |
 | `analyze_stride_threats` | STRIDE threat analysis per element | Config dict | Threats grouped by STRIDE category per element |
 | `get_threat_model_stats` | Get model statistics | Config dict | Element counts, flow counts, boundary coverage |
 
@@ -59,13 +72,13 @@ Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `
 | `analyze_binary_entropy` | Entropy analysis visualization | `file_path`, optional `block_size`, `style` | Image file path |
 | `analyze_binary_distribution` | Byte frequency distribution | `file_path`, optional `style` | Image file path |
 | `analyze_binary_heatmap` | 2D byte pattern heatmap | `file_path`, optional `style` | Image file path |
-| `get_binary_stats` | Basic binary file statistics | `file_path` | File size, type, sections, metadata |
+| `get_binary_stats` | Basic binary file statistics | `file_path` | File size, entropy, byte statistics |
 
 ### Cloud Diagram
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_cloud_diagram` | Validate cloud diagram config structure | Config dict | Validation result with errors/warnings |
+| `validate_cloud_diagram` | Validate cloud diagram config structure | Config dict | Validation result with errors |
 | `get_cloud_diagram_stats` | Get diagram statistics | Config dict | Node/edge/cluster counts |
 | `search_cloud_icons` | Search for cloud provider icons | `query`, optional `limit` | List of matching icon paths |
 | `list_cloud_providers` | List supported cloud providers | None | List of provider names |
@@ -75,7 +88,7 @@ Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_privilege_gradient` | Validate privilege gradient config structure | Config dict | Validation result with errors/warnings |
+| `validate_privilege_gradient` | Validate privilege gradient config structure | Config dict | Validation result with errors |
 | `get_privilege_gradient_stats` | Get gradient statistics | Config dict | Zone count, component count, influence metrics |
 | `detect_privilege_inversions` | Find trust boundary violations | Config dict | List of inversions with severity |
 | `analyze_zone_influence` | Analyze cross-zone influence patterns | Config dict | Influence matrix with zone-pair metrics |
@@ -84,23 +97,53 @@ Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_component_diagram` | Validate component diagram config | Config dict | Validation result with errors/warnings |
+| `validate_component_diagram` | Validate component diagram config | Config dict | Validation result with errors |
 | `get_component_diagram_stats` | Get diagram statistics | Config dict | Layer count, component count, connection metrics |
 
 ### Dependency Graph Analysis
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_dependency_graph` | Validate dependency graph config | Config dict | Validation result with cycle detection |
+| `validate_dependency_graph` | Validate dependency graph config | Config dict | Validation result with errors |
 | `get_dependency_graph_stats` | Get graph statistics | Config dict | Module count, edge count, connectivity metrics |
 
 ### Custom Diagram
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `validate_custom_diagram` | Validate custom diagram config | Config dict | Validation result with dangling edge checks |
+| `validate_custom_diagram` | Validate custom diagram config | Config dict | Validation report with errors and warnings |
 | `get_custom_diagram_stats` | Get diagram statistics | Config dict | Node/edge counts |
 | `list_shapes` | List available node shapes | Optional `category` | List of shape names with categories |
+
+### Kill Chain Analysis
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `validate_kill_chain` | Validate kill chain config | Config dict | Validation result with errors |
+| `get_kill_chain_stats` | Get kill chain statistics | Config dict | Technique counts, detection and mitigation coverage, active phases |
+| `analyze_kill_chain_coverage` | Find defense gaps | Config dict | Undetected, unmitigated and critical-gap technique IDs |
+
+### Incident Timeline Analysis
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `validate_incident_timeline` | Validate incident timeline config | Config dict | Validation result with errors |
+| `get_incident_timeline_stats` | Get timeline statistics | Config dict | Event and phase counts, lanes, time span, severity distribution, time to detect/contain/resolve |
+
+### Vulnerability Tree Analysis
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `validate_vuln_tree` | Validate vulnerability tree config | Config dict | Validation result with errors |
+| `get_vuln_tree_stats` | Get tree statistics | Config dict | Direct/transitive/vulnerable counts, exploited CVEs, max CVSS, exposed roots, fixed versions |
+
+### MAESTRO Analysis
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `validate_maestro_threat_model` | Validate MAESTRO config | Config dict | Validation result with errors |
+| `get_maestro_stats` | Get threat model statistics | Config dict | Agents, assets, threats by layer and severity, unmitigated threats, patterns |
+| `export_maestro` | Convert to another USecVisLib config | Config dict, `target` (stride, attack_graph, privilege_gradient) | Config dict for the matching generate tool |
 
 ---
 
@@ -112,8 +155,8 @@ Visualization generators (rows 1-8) accept optional `format` (png/svg/pdf) and `
 | `calculate_cvss_score` | Calculate CVSS score from vector | CVSS vector string (v3.0, v3.1, or v4.0) | Score, severity, parsed components |
 | `detect_config_type` | Auto-detect visualization type from config | Config dict | Type name with confidence level |
 | `export_data` | Export visualization data | Config dict, `format` (json/yaml/csv/md) | Formatted string or file path |
-| `generate_report` | Generate multi-format report | Config dict, `type`, optional `formats` | Directory path with generated files |
-| `batch_process` | Process multiple configs in parallel | List of config dicts, `type`, optional `max_workers` | Summary with success/failure counts |
+| `generate_report` | Generate multi-format report | Config dict, `viz_type`, optional `formats` | Directory path with generated files |
+| `batch_process` | Process multiple configs in parallel | `module_type`, list of config dicts, optional `format`, `style`, `max_workers` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type | Diff report with added/removed/changed elements |
 
 ---
@@ -124,14 +167,14 @@ Methods for discovering available style IDs, by integration:
 
 | Method | How to List Styles |
 |---|---|
-| **MCP Server** | Read resource `usecvislib://styles/list` (all styles) or `usecvislib://styles/{type}` (per type) |
-| **Python API** | `from usecvislib.styles import list_styles; list_styles()` or `list_styles(module="attack_tree")` |
-| **CLI** | `usecvislib styles list` or `usecvislib styles list --module attack_tree` |
-| **REST API** | `GET /api/styles` or `GET /api/styles/{type}` |
+| **MCP Server** | Read resource `usecvislib://styles/list` (all styles) or `usecvislib://styles/{type}` (per type, e.g. `kill-chain`, `maestro`) |
+| **REST API** | `GET /styles` returns the presets per visualization type |
+| **Library files** | Each module's presets are the top-level tables in `usecvislib/models/config_<module>.tml` |
+| **Visually** | The [render gallery](https://vulnex.github.io/usecvislib-gallery/) shows every preset under each module's "_styles (all presets)" section |
 
 Style ID format: `{module_prefix}_{style}` — e.g., `at_corporate`, `ag_dark`, `tm_neon`, `bv_default`.
 
-Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `bv` (binary visualization), `cd` (custom diagram), `pg` (privilege gradient), `cmp` (component diagram), `dg` (dependency graph). Cloud diagrams use provider icon styling and do not have style presets.
+Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `bv` (binary visualization), `cd` (custom diagram and component diagram), `pg` (privilege gradient), `dg` (dependency graph), `kc` (kill chain), `tl` (incident timeline), `vt` (vulnerability tree), `ma` (MAESTRO). SVG-engine presets use `sv_` (e.g. `sv_default`, `sv_dark`). Cloud diagrams use provider icon styling and do not have style presets.
 
 ---
 
@@ -139,16 +182,18 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 49 tools, 15 resources, [6 prompts](https://github.com/vulnex/usecvislib-mcp) |
-| **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Direct function calls |
-| **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvislib <command>` |
-| **REST API** | Web apps, language-agnostic clients | `usecvislib serve --port 8080` | HTTP endpoints |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 63 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
+| **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
+| **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |
+
+CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`.
 
 ---
 
 ## CI/CD Integration
 
-Use the CLI interface to integrate USecVisLib into CI/CD pipelines.
+Use the `usecvis` CLI to render security diagrams in CI/CD pipelines. The CLI exits non-zero when a config is invalid or rendering fails.
 
 ### GitHub Actions Example
 
@@ -167,20 +212,18 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install usecvislib
           sudo apt-get install -y graphviz
+          pip install usecvislib
 
-      - name: Validate configs
+      - name: Render diagrams
         run: |
-          for f in security/configs/*.json; do
-            usecvislib validate "$f" || exit 1
+          mkdir -p security/diagrams
+          for f in security/attack-trees/*.toml; do
+            usecvis -m 0 -i "$f" -o "security/diagrams/$(basename "$f" .toml)" -f svg
           done
-
-      - name: Generate diagrams
-        run: |
-          usecvislib batch security/configs/ \
-            --output security/diagrams/ \
-            --format svg
+          for f in security/threat-models/*.toml; do
+            usecvis -m 1 -i "$f" -o "security/diagrams/$(basename "$f" .toml)" -f svg -r
+          done
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -195,25 +238,22 @@ jobs:
 #!/bin/bash
 set -euo pipefail
 
-CONFIG_DIR="./security/configs"
-OUTPUT_DIR="./security/output"
+OUT="./security/output"
+mkdir -p "$OUT"
 
-# Validate all configs
-usecvislib validate "$CONFIG_DIR"/*.json
+# Kill chain coverage view and SBOM vulnerability tree for the release report
+usecvis -m 9 -i security/killchain.toml -o "$OUT/killchain" -f svg -s kc_coverage
+usecvis -m 11 -i security/dependencies.toml -o "$OUT/vulntree" -f svg -v critical_path
 
-# Generate diagrams in batch
-usecvislib batch "$CONFIG_DIR" --output "$OUTPUT_DIR" --format svg
-
-# Generate reports
-for config in "$CONFIG_DIR"/*.json; do
-  type=$(usecvislib detect-type "$config" --quiet)
-  usecvislib report "$config" --type "$type" --output "$OUTPUT_DIR"
-done
+# Interactive SVG for the docs site
+usecvis -m 0 -i security/attack_tree.toml -o "$OUT/attack_tree" -f svg --render-engine svg
 ```
+
+For many files of one type from Python, use `usecvislib.process_batch(module_type, input_files, output_dir)`.
 
 ---
 
-## MCP Resource Endpoints (15)
+## MCP Resource Endpoints (19)
 
 These resources are available when using the MCP server integration:
 
@@ -229,6 +269,10 @@ These resources are available when using the MCP server integration:
 | `usecvislib://schemas/custom-diagram` | Custom diagram configuration schema |
 | `usecvislib://schemas/component-diagram` | Component diagram configuration schema |
 | `usecvislib://schemas/dependency-graph` | Dependency graph configuration schema |
+| `usecvislib://schemas/kill-chain` | Kill chain / MITRE ATT&CK configuration schema |
+| `usecvislib://schemas/incident-timeline` | Incident timeline configuration schema |
+| `usecvislib://schemas/vuln-tree` | Vulnerability dependency tree configuration schema |
+| `usecvislib://schemas/maestro` | MAESTRO agentic-AI threat model configuration schema |
 | `usecvislib://styles/list` | List all style presets grouped by visualization type |
 | `usecvislib://styles/{visualization_type}` | List style presets for a specific visualization type |
 | `usecvislib://templates/list` | List all template categories and template counts |

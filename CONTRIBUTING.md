@@ -46,6 +46,7 @@ Thank you for your interest in contributing. This guide covers how to add new co
 2. Create a feature branch from `main`
 3. Make your changes
 4. Verify all JSON examples are valid: `python3 -m json.tool examples/*.json`
+5. Verify each config example validates and renders with the matching `validate_*` and `generate_*` MCP tool (or the `usecvis` CLI) against the current USecVisLib release
 5. Submit a pull request with a clear description of what changed and why
 
 ## Architecture Principles

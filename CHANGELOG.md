@@ -2,6 +2,25 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
+## [1.4] - Unreleased
+
+For usecvislib 0.6.0 and usecvislib-mcp 0.5.0.
+
+### Added
+- Kill chain / MITRE ATT&CK, incident timeline, vulnerability dependency tree and MAESTRO (agentic AI) coverage: selection-table rows, configuration sections with JSON snippets, and examples (`kill_chain_apt_intrusion.json`, `incident_timeline_ransomware.json`, `vuln_tree_log4shell.json`, `maestro_multi_agent_support.json`)
+- Render engines section: the built-in SVG engine (`render_engine="svg"`, `sv_*` presets) and `shine`
+- Workflows 5-7: Incident Response Report, Software Supply-Chain Review, Agentic AI Threat Model
+- Links to the render gallery (https://vulnex.github.io/usecvislib-gallery/)
+- REFERENCE.md: the 14 new MCP tools (63 total), engine options, 19 MCP resources, CLI modes and flags
+
+### Fixed
+- Examples that did not work with the library: `component_diagram_layered.json` (old dict format, rendered empty), `custom_diagram_flowchart.json` (not schema-driven, crashed), `cloud_aws_three_tier.json` (nested `children` clusters, which the library does not support). All 12 config examples now validate and render; `dependency_graph_modules.json` moved to the canonical `title`/`modules` list format
+- Component diagram, dependency graph, custom diagram and cloud cluster sections documented formats the library does not read
+- Style prefixes: component diagrams use `cd`, not `cmp`; added `kc`, `tl`, `vt`, `ma` and `sv`
+- Style discovery: removed a nonexistent Python module (`usecvislib.styles`) and CLI subcommand (`usecvislib styles list`), and the claim that an invalid style ID returns the valid list (it falls back to the default with a warning)
+- Integration and CI/CD examples used CLI subcommands that do not exist (`usecvislib validate`, `batch`, `report`, `serve`); they now use the real `usecvis` CLI, verified against the bundled templates
+- Quick start: `usecvislib-mcp` takes no `serve` argument
+
 ## [1.3] - 2026-03-01
 
 ### Changed

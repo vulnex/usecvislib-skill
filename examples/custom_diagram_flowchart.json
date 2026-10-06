@@ -1,56 +1,253 @@
 {
   "diagram": {
-    "name": "Incident Response Flowchart",
+    "title": "Incident Response Flowchart",
     "description": "Security incident response process from detection to closure",
-    "params": {"rankdir": "TB"}
+    "layout": "hierarchical",
+    "direction": "TB"
   },
-  "nodes": {
-    "detect": {"label": "Detect Incident", "shape": "oval", "fillcolor": "#e74c3c", "fontcolor": "white"},
-    "triage": {"label": "Triage & Classify", "shape": "box", "fillcolor": "#3498db", "fontcolor": "white"},
-    "severity_check": {"label": "Critical?", "shape": "diamond", "fillcolor": "#f39c12", "fontcolor": "white"},
-    "escalate": {"label": "Escalate to CIRT", "shape": "box", "fillcolor": "#e74c3c", "fontcolor": "white"},
-    "contain": {"label": "Contain Threat", "shape": "box", "fillcolor": "#e67e22", "fontcolor": "white"},
-    "investigate": {"label": "Investigate Root Cause", "shape": "box", "fillcolor": "#3498db", "fontcolor": "white"},
-    "eradicate": {"label": "Eradicate Threat", "shape": "box", "fillcolor": "#2ecc71", "fontcolor": "white"},
-    "recover": {"label": "Recover Systems", "shape": "box", "fillcolor": "#2ecc71", "fontcolor": "white"},
-    "lessons": {"label": "Lessons Learned", "shape": "box", "fillcolor": "#9b59b6", "fontcolor": "white"},
-    "update_playbook": {"label": "Update Playbooks?", "shape": "diamond", "fillcolor": "#f39c12", "fontcolor": "white"},
-    "revise": {"label": "Revise Procedures", "shape": "box", "fillcolor": "#9b59b6", "fontcolor": "white"},
-    "close": {"label": "Close Incident", "shape": "oval", "fillcolor": "#27ae60", "fontcolor": "white"}
+  "schema": {
+    "nodes": {
+      "terminal": {
+        "shape": "ellipse",
+        "required_fields": [
+          "name"
+        ],
+        "style": {
+          "fillcolor": "#27AE60",
+          "fontcolor": "white"
+        },
+        "label_template": "{name}"
+      },
+      "step": {
+        "shape": "rectangle",
+        "required_fields": [
+          "name"
+        ],
+        "style": {
+          "fillcolor": "#3498DB",
+          "fontcolor": "white"
+        },
+        "label_template": "{name}"
+      },
+      "decision": {
+        "shape": "diamond",
+        "required_fields": [
+          "name"
+        ],
+        "style": {
+          "fillcolor": "#F39C12",
+          "fontcolor": "white"
+        },
+        "label_template": "{name}"
+      }
+    },
+    "edges": {
+      "flow": {
+        "style": "solid",
+        "color": "#333333",
+        "label_field": "label"
+      },
+      "yes": {
+        "style": "solid",
+        "color": "#C0392B",
+        "label_field": "label"
+      },
+      "no": {
+        "style": "solid",
+        "color": "#27AE60",
+        "label_field": "label"
+      },
+      "optional": {
+        "style": "dashed",
+        "color": "#8E44AD",
+        "label_field": "label"
+      }
+    }
   },
-  "edges": [
-    {"from": "detect", "to": "triage", "label": "alert triggered", "style": "solid"},
-    {"from": "triage", "to": "severity_check", "label": "classified", "style": "solid"},
-    {"from": "severity_check", "to": "escalate", "label": "yes", "style": "solid", "color": "#e74c3c"},
-    {"from": "severity_check", "to": "contain", "label": "no", "style": "solid", "color": "#2ecc71"},
-    {"from": "escalate", "to": "contain", "label": "team assembled", "style": "solid"},
-    {"from": "contain", "to": "investigate", "label": "threat isolated", "style": "solid"},
-    {"from": "investigate", "to": "eradicate", "label": "root cause found", "style": "solid"},
-    {"from": "eradicate", "to": "recover", "label": "threat removed", "style": "solid"},
-    {"from": "recover", "to": "lessons", "label": "systems restored", "style": "solid"},
-    {"from": "lessons", "to": "update_playbook", "label": "review complete", "style": "solid"},
-    {"from": "update_playbook", "to": "revise", "label": "yes", "style": "dashed", "color": "#9b59b6"},
-    {"from": "update_playbook", "to": "close", "label": "no", "style": "solid"},
-    {"from": "revise", "to": "close", "label": "updated", "style": "dashed"}
+  "nodes": [
+    {
+      "id": "detect",
+      "type": "terminal",
+      "name": "Detect Incident"
+    },
+    {
+      "id": "triage",
+      "type": "step",
+      "name": "Triage & Classify"
+    },
+    {
+      "id": "severity_check",
+      "type": "decision",
+      "name": "Critical?"
+    },
+    {
+      "id": "escalate",
+      "type": "step",
+      "name": "Escalate to CIRT"
+    },
+    {
+      "id": "contain",
+      "type": "step",
+      "name": "Contain Threat"
+    },
+    {
+      "id": "investigate",
+      "type": "step",
+      "name": "Investigate Root Cause"
+    },
+    {
+      "id": "eradicate",
+      "type": "step",
+      "name": "Eradicate Threat"
+    },
+    {
+      "id": "recover",
+      "type": "step",
+      "name": "Recover Systems"
+    },
+    {
+      "id": "lessons",
+      "type": "step",
+      "name": "Lessons Learned"
+    },
+    {
+      "id": "update_playbook",
+      "type": "decision",
+      "name": "Update Playbooks?"
+    },
+    {
+      "id": "revise",
+      "type": "step",
+      "name": "Revise Procedures"
+    },
+    {
+      "id": "close",
+      "type": "terminal",
+      "name": "Close Incident"
+    }
   ],
-  "groups": [
+  "edges": [
+    {
+      "from": "detect",
+      "to": "triage",
+      "type": "flow",
+      "label": "alert triggered"
+    },
+    {
+      "from": "triage",
+      "to": "severity_check",
+      "type": "flow",
+      "label": "classified"
+    },
+    {
+      "from": "severity_check",
+      "to": "escalate",
+      "type": "yes",
+      "label": "yes"
+    },
+    {
+      "from": "severity_check",
+      "to": "contain",
+      "type": "no",
+      "label": "no"
+    },
+    {
+      "from": "escalate",
+      "to": "contain",
+      "type": "flow",
+      "label": "team assembled"
+    },
+    {
+      "from": "contain",
+      "to": "investigate",
+      "type": "flow",
+      "label": "threat isolated"
+    },
+    {
+      "from": "investigate",
+      "to": "eradicate",
+      "type": "flow",
+      "label": "root cause found"
+    },
+    {
+      "from": "eradicate",
+      "to": "recover",
+      "type": "flow",
+      "label": "threat removed"
+    },
+    {
+      "from": "recover",
+      "to": "lessons",
+      "type": "flow",
+      "label": "systems restored"
+    },
+    {
+      "from": "lessons",
+      "to": "update_playbook",
+      "type": "flow",
+      "label": "review complete"
+    },
+    {
+      "from": "update_playbook",
+      "to": "revise",
+      "type": "optional",
+      "label": "yes"
+    },
+    {
+      "from": "update_playbook",
+      "to": "close",
+      "type": "flow",
+      "label": "no"
+    },
+    {
+      "from": "revise",
+      "to": "close",
+      "type": "optional",
+      "label": "updated"
+    }
+  ],
+  "clusters": [
     {
       "id": "detection_phase",
       "label": "Detection & Triage",
-      "color": "#fadbd8",
-      "nodes": ["detect", "triage", "severity_check", "escalate"]
+      "nodes": [
+        "detect",
+        "triage",
+        "severity_check",
+        "escalate"
+      ],
+      "style": {
+        "color": "#7F8C8D",
+        "style": "dashed"
+      }
     },
     {
       "id": "response_phase",
       "label": "Response",
-      "color": "#d5f5e3",
-      "nodes": ["contain", "investigate", "eradicate", "recover"]
+      "nodes": [
+        "contain",
+        "investigate",
+        "eradicate",
+        "recover"
+      ],
+      "style": {
+        "color": "#7F8C8D",
+        "style": "dashed"
+      }
     },
     {
       "id": "post_incident",
       "label": "Post-Incident",
-      "color": "#e8daef",
-      "nodes": ["lessons", "update_playbook", "revise", "close"]
+      "nodes": [
+        "lessons",
+        "update_playbook",
+        "revise",
+        "close"
+      ],
+      "style": {
+        "color": "#7F8C8D",
+        "style": "dashed"
+      }
     }
   ]
 }

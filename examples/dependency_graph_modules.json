@@ -1,52 +1,230 @@
 {
-  "graph": {
-    "name": "USecVisLib Module Dependencies",
-    "description": "Internal module dependency graph for a security visualization library"
-  },
-  "modules": {
-    "core": {"label": "Core Library", "sloc": 2400, "language": "python", "version": "1.0.0"},
-    "attack_tree": {"label": "Attack Tree Module", "sloc": 1800, "language": "python", "version": "1.0.0"},
-    "attack_graph": {"label": "Attack Graph Module", "sloc": 2100, "language": "python", "version": "1.0.0"},
-    "threat_model": {"label": "Threat Model Module", "sloc": 1600, "language": "python", "version": "1.0.0"},
-    "binary_analysis": {"label": "Binary Analysis Module", "sloc": 1200, "language": "python", "version": "1.0.0"},
-    "cloud_diagram": {"label": "Cloud Diagram Module", "sloc": 1400, "language": "python", "version": "1.0.0"},
-    "privilege_gradient": {"label": "Privilege Gradient Module", "sloc": 900, "language": "python", "version": "1.0.0"},
-    "component_diagram": {"label": "Component Diagram Module", "sloc": 800, "language": "python", "version": "1.0.0"},
-    "dependency_graph": {"label": "Dependency Graph Module", "sloc": 700, "language": "python", "version": "1.0.0"},
-    "custom_diagram": {"label": "Custom Diagram Module", "sloc": 600, "language": "python", "version": "1.0.0"},
-    "export": {"label": "Export Utilities", "sloc": 500, "language": "python", "version": "1.0.0"},
-    "styles": {"label": "Style Engine", "sloc": 1100, "language": "python", "version": "1.0.0"},
-    "graphviz_renderer": {"label": "Graphviz Renderer", "sloc": 800, "language": "python", "version": "1.0.0"}
-  },
+  "title": "USecVisLib Module Dependencies",
+  "modules": [
+    {
+      "id": "core",
+      "name": "Core Library",
+      "sloc": 2400,
+      "version": "1.0.0"
+    },
+    {
+      "id": "attack_tree",
+      "name": "Attack Tree Module",
+      "sloc": 1800,
+      "version": "1.0.0"
+    },
+    {
+      "id": "attack_graph",
+      "name": "Attack Graph Module",
+      "sloc": 2100,
+      "version": "1.0.0"
+    },
+    {
+      "id": "threat_model",
+      "name": "Threat Model Module",
+      "sloc": 1600,
+      "version": "1.0.0"
+    },
+    {
+      "id": "binary_analysis",
+      "name": "Binary Analysis Module",
+      "sloc": 1200,
+      "version": "1.0.0"
+    },
+    {
+      "id": "cloud_diagram",
+      "name": "Cloud Diagram Module",
+      "sloc": 1400,
+      "version": "1.0.0"
+    },
+    {
+      "id": "privilege_gradient",
+      "name": "Privilege Gradient Module",
+      "sloc": 900,
+      "version": "1.0.0"
+    },
+    {
+      "id": "component_diagram",
+      "name": "Component Diagram Module",
+      "sloc": 800,
+      "version": "1.0.0"
+    },
+    {
+      "id": "dependency_graph",
+      "name": "Dependency Graph Module",
+      "sloc": 700,
+      "version": "1.0.0"
+    },
+    {
+      "id": "custom_diagram",
+      "name": "Custom Diagram Module",
+      "sloc": 600,
+      "version": "1.0.0"
+    },
+    {
+      "id": "export",
+      "name": "Export Utilities",
+      "sloc": 500,
+      "version": "1.0.0"
+    },
+    {
+      "id": "styles",
+      "name": "Style Engine",
+      "sloc": 1100,
+      "version": "1.0.0"
+    },
+    {
+      "id": "graphviz_renderer",
+      "name": "Graphviz Renderer",
+      "sloc": 800,
+      "version": "1.0.0"
+    }
+  ],
   "dependencies": [
-    {"from": "attack_tree", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "attack_tree", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "attack_tree", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "attack_graph", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "attack_graph", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "attack_graph", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "threat_model", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "threat_model", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "threat_model", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "binary_analysis", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "binary_analysis", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "cloud_diagram", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "cloud_diagram", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "cloud_diagram", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "privilege_gradient", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "privilege_gradient", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "privilege_gradient", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "component_diagram", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "component_diagram", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "component_diagram", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "dependency_graph", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "dependency_graph", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "dependency_graph", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "custom_diagram", "to": "core", "type": "import", "label": "base classes"},
-    {"from": "custom_diagram", "to": "styles", "type": "import", "label": "style config"},
-    {"from": "custom_diagram", "to": "graphviz_renderer", "type": "import", "label": "rendering"},
-    {"from": "export", "to": "core", "type": "import", "label": "data models"},
-    {"from": "graphviz_renderer", "to": "core", "type": "import", "label": "config types"},
-    {"from": "styles", "to": "core", "type": "import", "label": "style base"}
+    {
+      "from": "attack_tree",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "attack_tree",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "attack_tree",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "attack_graph",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "attack_graph",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "attack_graph",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "threat_model",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "threat_model",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "threat_model",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "binary_analysis",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "binary_analysis",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "cloud_diagram",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "cloud_diagram",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "cloud_diagram",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "privilege_gradient",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "privilege_gradient",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "privilege_gradient",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "component_diagram",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "component_diagram",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "component_diagram",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "dependency_graph",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "dependency_graph",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "dependency_graph",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "custom_diagram",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "custom_diagram",
+      "to": "styles",
+      "type": "import"
+    },
+    {
+      "from": "custom_diagram",
+      "to": "graphviz_renderer",
+      "type": "import"
+    },
+    {
+      "from": "export",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "graphviz_renderer",
+      "to": "core",
+      "type": "import"
+    },
+    {
+      "from": "styles",
+      "to": "core",
+      "type": "import"
+    }
   ]
 }

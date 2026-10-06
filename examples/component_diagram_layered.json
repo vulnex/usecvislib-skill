@@ -1,40 +1,164 @@
 {
-  "diagram": {
-    "name": "Three-Tier Web Application",
-    "description": "Layered component diagram for a web application with presentation, logic, and data tiers"
-  },
-  "layers": {
-    "presentation": {"label": "Presentation Layer", "order": 1, "color": "#3498db"},
-    "logic": {"label": "Business Logic Layer", "order": 2, "color": "#2ecc71"},
-    "data": {"label": "Data Layer", "order": 3, "color": "#e67e22"},
-    "infrastructure": {"label": "Infrastructure", "order": 4, "color": "#95a5a6"}
-  },
-  "components": {
-    "web_ui": {"label": "Web UI (React)", "layer": "presentation", "type": "service"},
-    "mobile_app": {"label": "Mobile App", "layer": "presentation", "type": "service"},
-    "api_gateway": {"label": "API Gateway", "layer": "logic", "type": "service"},
-    "auth_service": {"label": "Auth Service", "layer": "logic", "type": "service"},
-    "order_service": {"label": "Order Service", "layer": "logic", "type": "service"},
-    "notification_service": {"label": "Notification Service", "layer": "logic", "type": "service"},
-    "postgres_db": {"label": "PostgreSQL", "layer": "data", "type": "database"},
-    "redis_cache": {"label": "Redis Cache", "layer": "data", "type": "cache"},
-    "message_queue": {"label": "RabbitMQ", "layer": "data", "type": "queue"},
-    "log_aggregator": {"label": "Log Aggregator", "layer": "infrastructure", "type": "service"},
-    "monitoring": {"label": "Monitoring", "layer": "infrastructure", "type": "service"}
-  },
+  "title": "Three-Tier Web Application",
+  "layers": [
+    {
+      "name": "Presentation Layer",
+      "order": 1,
+      "components": [
+        {
+          "id": "web_ui",
+          "name": "Web UI (React)",
+          "type": "frontend"
+        },
+        {
+          "id": "mobile_app",
+          "name": "Mobile App",
+          "type": "frontend"
+        }
+      ]
+    },
+    {
+      "name": "Business Logic Layer",
+      "order": 2,
+      "components": [
+        {
+          "id": "api_gateway",
+          "name": "API Gateway",
+          "type": "service"
+        },
+        {
+          "id": "auth_service",
+          "name": "Auth Service",
+          "type": "service"
+        },
+        {
+          "id": "order_service",
+          "name": "Order Service",
+          "type": "service"
+        },
+        {
+          "id": "notification_service",
+          "name": "Notification Service",
+          "type": "service"
+        }
+      ]
+    },
+    {
+      "name": "Data Layer",
+      "order": 3,
+      "components": [
+        {
+          "id": "postgres_db",
+          "name": "PostgreSQL",
+          "type": "database"
+        },
+        {
+          "id": "redis_cache",
+          "name": "Redis Cache",
+          "type": "cache"
+        },
+        {
+          "id": "message_queue",
+          "name": "RabbitMQ",
+          "type": "queue"
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "order": 4,
+      "components": [
+        {
+          "id": "log_aggregator",
+          "name": "Log Aggregator",
+          "type": "service"
+        },
+        {
+          "id": "monitoring",
+          "name": "Monitoring",
+          "type": "service"
+        }
+      ]
+    }
+  ],
   "connections": [
-    {"from": "web_ui", "to": "api_gateway", "label": "REST/HTTPS", "type": "sync"},
-    {"from": "mobile_app", "to": "api_gateway", "label": "REST/HTTPS", "type": "sync"},
-    {"from": "api_gateway", "to": "auth_service", "label": "JWT Validation", "type": "sync"},
-    {"from": "api_gateway", "to": "order_service", "label": "gRPC", "type": "sync"},
-    {"from": "order_service", "to": "postgres_db", "label": "SQL", "type": "data"},
-    {"from": "order_service", "to": "redis_cache", "label": "Cache Read/Write", "type": "data"},
-    {"from": "order_service", "to": "message_queue", "label": "Order Events", "type": "async"},
-    {"from": "notification_service", "to": "message_queue", "label": "Consume Events", "type": "async"},
-    {"from": "auth_service", "to": "postgres_db", "label": "User Queries", "type": "data"},
-    {"from": "auth_service", "to": "redis_cache", "label": "Session Cache", "type": "data"},
-    {"from": "api_gateway", "to": "log_aggregator", "label": "Access Logs", "type": "async"},
-    {"from": "order_service", "to": "log_aggregator", "label": "App Logs", "type": "async"},
-    {"from": "log_aggregator", "to": "monitoring", "label": "Metrics", "type": "event"}
+    {
+      "from": "web_ui",
+      "to": "api_gateway",
+      "label": "REST/HTTPS",
+      "style": "sync"
+    },
+    {
+      "from": "mobile_app",
+      "to": "api_gateway",
+      "label": "REST/HTTPS",
+      "style": "sync"
+    },
+    {
+      "from": "api_gateway",
+      "to": "auth_service",
+      "label": "JWT Validation",
+      "style": "sync"
+    },
+    {
+      "from": "api_gateway",
+      "to": "order_service",
+      "label": "gRPC",
+      "style": "sync"
+    },
+    {
+      "from": "order_service",
+      "to": "postgres_db",
+      "label": "SQL",
+      "style": "sync"
+    },
+    {
+      "from": "order_service",
+      "to": "redis_cache",
+      "label": "Cache Read/Write",
+      "style": "sync"
+    },
+    {
+      "from": "order_service",
+      "to": "message_queue",
+      "label": "Order Events",
+      "style": "async"
+    },
+    {
+      "from": "notification_service",
+      "to": "message_queue",
+      "label": "Consume Events",
+      "style": "async"
+    },
+    {
+      "from": "auth_service",
+      "to": "postgres_db",
+      "label": "User Queries",
+      "style": "sync"
+    },
+    {
+      "from": "auth_service",
+      "to": "redis_cache",
+      "label": "Session Cache",
+      "style": "sync"
+    },
+    {
+      "from": "api_gateway",
+      "to": "log_aggregator",
+      "label": "Access Logs",
+      "style": "async"
+    },
+    {
+      "from": "order_service",
+      "to": "log_aggregator",
+      "label": "App Logs",
+      "style": "async"
+    },
+    {
+      "from": "log_aggregator",
+      "to": "monitoring",
+      "label": "Metrics",
+      "style": "event"
+    }
   ]
 }
