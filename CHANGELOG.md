@@ -21,6 +21,7 @@ For usecvislib 0.6.0 and usecvislib-mcp 0.5.0.
 - Integration and CI/CD examples used CLI subcommands that do not exist (`usecvislib validate`, `batch`, `report`, `serve`); they now use the real `usecvis` CLI, verified against the bundled templates
 - Quick start: `usecvislib-mcp` takes no `serve` argument
 - `convert_to_mermaid`, `detect_config_type`, `generate_report` and `compare_visualizations` now document every type they support (usecvislib-mcp 0.5.0); added a section on comparing versions
+- Binary analysis: the byte-pair digraph (`analyze_binary_digraph`) in the selection table, binary section, triage workflow and reference (64 tools); `analyze_binary_all` returns five charts; the binary tools take `format` and `style`, not `block_size`
 
 ## [1.3] - 2026-03-01
 

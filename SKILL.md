@@ -19,7 +19,7 @@ Match the security question to the right visualization type and tools.
 | What are the attack paths to a target? | Attack Tree | `generate_attack_tree` | `validate_attack_tree`, `get_attack_tree_stats`, `build_attack_tree_from_spec` |
 | How do attackers traverse the network? | Attack Graph | `generate_attack_graph` | `validate_attack_graph`, `get_attack_graph_stats`, `find_attack_paths`, `analyze_critical_nodes`, `find_chokepoints`, `analyze_centrality` |
 | What threats exist in data flows? | Threat Model (DFD) | `generate_threat_model` | `validate_threat_model`, `analyze_stride_threats`, `get_threat_model_stats` |
-| What does the binary look like inside? | Binary Analysis | `analyze_binary_entropy` | `analyze_binary_distribution`, `analyze_binary_heatmap`, `analyze_binary_all`, `get_binary_stats` |
+| What does the binary look like inside? | Binary Analysis | `analyze_binary_entropy` | `analyze_binary_distribution`, `analyze_binary_heatmap`, `analyze_binary_digraph`, `analyze_binary_all`, `get_binary_stats` |
 | What's the cloud architecture? | Cloud Diagram | `generate_cloud_diagram` | `validate_cloud_diagram`, `get_cloud_diagram_stats`, `search_cloud_icons`, `list_cloud_providers`, `list_cloud_icons` |
 | Where are trust boundary violations? | Privilege Gradient | `generate_privilege_gradient` | `validate_privilege_gradient`, `get_privilege_gradient_stats`, `detect_privilege_inversions`, `analyze_zone_influence` |
 | What's the system architecture? | Component Diagram | `generate_component_diagram` | `validate_component_diagram`, `get_component_diagram_stats` |
@@ -30,7 +30,7 @@ Match the security question to the right visualization type and tools.
 | Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 63-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 64-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -134,13 +134,14 @@ See [examples/threat_model_microservice.json](examples/threat_model_microservice
 
 ### Binary Analysis
 
-Pipeline: entropy -> distribution -> heatmap for triage.
+Pipeline: entropy -> distribution -> heatmap -> digraph for triage.
 
-- **Input**: Path to binary file on disk
+- **Input**: Path to binary file on disk; every tool takes an optional `style` (`bv_*`, e.g. `bv_dark`)
 - **Entropy**: Reveals packed/encrypted sections (high entropy regions)
 - **Distribution**: Shows byte frequency patterns
 - **Heatmap**: 2D visualization of byte patterns across file offset
-- **All-in-one**: `analyze_binary_all` generates all three plus stats
+- **Digraph**: `analyze_binary_digraph` plots how often byte B follows byte A (256x256, log scale). Machine code, ASCII text (a dense block in the printable square), UTF-16, compressed and encrypted data (uniform) each leave a distinct pattern, so it is the quickest format-recognition view
+- **All-in-one**: `analyze_binary_all` returns all five charts (adding the wind rose, a polar histogram of byte values), one entry per chart
 
 See [examples/binary_analysis_sample.json](examples/binary_analysis_sample.json) for a workflow config showing the analysis pipeline.
 
@@ -433,7 +434,8 @@ Rapid binary analysis for malware/firmware review.
 2. **Entropy**: `analyze_binary_entropy` to identify packed/encrypted regions
 3. **Distribution**: `analyze_binary_distribution` for byte frequency anomalies
 4. **Heatmap**: `analyze_binary_heatmap` for spatial byte pattern visualization
-5. Or simply: `analyze_binary_all` for all four in one call
+5. **Format recognition**: `analyze_binary_digraph` to tell code, text, UTF-16 and encrypted data apart
+6. Or simply: `analyze_binary_all` for all five charts in one call
 
 ### Workflow 3: Cloud Security Review
 
@@ -603,7 +605,7 @@ Always resolve errors before calling the generation tool. Warnings can be review
 - **Simple configs** (< 20 nodes): sub-second generation
 - **Medium configs** (20-100 nodes): 1-5 seconds
 - **Large configs** (100-500 nodes): 5-30 seconds depending on edge density
-- **Binary analysis**: scales with file size — a 10 MB binary takes ~2-5 seconds for entropy analysis
+- **Binary analysis**: scales with file size — a 50 MB binary renders all five charts in about 15 seconds
 - **Batch processing**: set `max_workers` based on available CPU cores (default: 4, max: 8)
 
 ### Memory Considerations

@@ -1,6 +1,6 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (63 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (64 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -22,7 +22,7 @@ Rendered examples of every template, engine and style preset: **[USecVisLib gall
 | `generate_incident_timeline` | Generate incident timeline | Config dict with `incident`, `events`, optional `phases`; `mode` (swimlane, gantt, vertical, compact) | Image file path |
 | `generate_vuln_tree` | Generate vulnerability dependency tree | Config dict with `vulntree`, `dependencies`; `mode` (tree, vulnerable_only, critical_path) | Image file path |
 | `generate_maestro_threat_model` | Generate MAESTRO agentic-AI threat model | Config dict with `meta`, `architecture`, `agents`, `assets`; `view` (layered, graph, heatmap) | Image file path |
-| `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `style` | Dict with paths to entropy, distribution, heatmap images + stats |
+| `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `format`, `style` | `{"charts": [...]}`: entropy, distribution, wind rose, heatmap and digraph, each with its file path (or base64 data) |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
 Visualization generators accept optional `format` (png, svg, pdf, and dot for Graphviz output) and `style` (e.g. `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
@@ -36,7 +36,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 ---
 
-## Analysis Tools (42)
+## Analysis Tools (43)
 
 ### Attack Tree Analysis
 
@@ -69,9 +69,10 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `analyze_binary_entropy` | Entropy analysis visualization | `file_path`, optional `block_size`, `style` | Image file path |
-| `analyze_binary_distribution` | Byte frequency distribution | `file_path`, optional `style` | Image file path |
-| `analyze_binary_heatmap` | 2D byte pattern heatmap | `file_path`, optional `style` | Image file path |
+| `analyze_binary_entropy` | Entropy analysis visualization | `file_path`, optional `format`, `style` | Image file path |
+| `analyze_binary_distribution` | Byte frequency distribution | `file_path`, optional `format`, `style` | Image file path |
+| `analyze_binary_heatmap` | 2D byte pattern heatmap | `file_path`, optional `format`, `style` | Image file path |
+| `analyze_binary_digraph` | Byte-pair plot: how often byte B follows byte A (256x256, log scale) | `file_path`, optional `format`, `style` | Image file path |
 | `get_binary_stats` | Basic binary file statistics | `file_path` | File size, entropy, byte statistics |
 
 ### Cloud Diagram
@@ -182,12 +183,12 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 63 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 64 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |
 
-CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`.
+CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts incl. `digraph`, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`.
 
 ---
 

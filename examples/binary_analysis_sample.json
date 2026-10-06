@@ -11,7 +11,9 @@
     {
       "order": 1,
       "tool": "get_binary_stats",
-      "params": {"file_path": "/samples/suspicious_binary.exe"},
+      "params": {
+        "file_path": "/samples/suspicious_binary.exe"
+      },
       "purpose": "Get file size, type, section headers, and basic metadata"
     },
     {
@@ -19,7 +21,6 @@
       "tool": "analyze_binary_entropy",
       "params": {
         "file_path": "/samples/suspicious_binary.exe",
-        "block_size": 256,
         "style": "bv_default"
       },
       "purpose": "Identify packed or encrypted regions via entropy analysis"
@@ -41,6 +42,15 @@
         "style": "bv_default"
       },
       "purpose": "Generate 2D heatmap of byte patterns across file offsets"
+    },
+    {
+      "order": 5,
+      "tool": "analyze_binary_digraph",
+      "params": {
+        "file_path": "/samples/suspicious_binary.exe",
+        "style": "bv_default"
+      },
+      "purpose": "Byte-pair plot to recognise machine code, text, UTF-16 or encrypted data"
     }
   ],
   "alternative": {
@@ -49,6 +59,6 @@
       "file_path": "/samples/suspicious_binary.exe",
       "style": "bv_default"
     },
-    "purpose": "Run all four analyses (stats + entropy + distribution + heatmap) in a single call"
+    "purpose": "Render all five charts (entropy, distribution, wind rose, heatmap, digraph) in a single call; use get_binary_stats for the statistics"
   }
 }
