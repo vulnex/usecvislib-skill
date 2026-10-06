@@ -151,13 +151,13 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `convert_to_mermaid` | Convert config to Mermaid diagram syntax | Config dict (attack tree, attack graph, or threat model) | Mermaid string |
+| `convert_to_mermaid` | Convert config to Mermaid diagram syntax | Config dict of any type except binary analysis; optional `viz_type` check | Mermaid string and detected `viz_type` |
 | `calculate_cvss_score` | Calculate CVSS score from vector | CVSS vector string (v3.0, v3.1, or v4.0) | Score, severity, parsed components |
-| `detect_config_type` | Auto-detect visualization type from config | Config dict | Type name with confidence level |
+| `detect_config_type` | Auto-detect visualization type from config (all 13 types) | Config dict | Type name with confidence level |
 | `export_data` | Export visualization data | Config dict, `format` (json/yaml/csv/md) | Formatted string or file path |
-| `generate_report` | Generate multi-format report | Config dict, `viz_type`, optional `formats` | Directory path with generated files |
+| `generate_report` | Generate multi-format report | Config dict, `viz_type` (any file-based type), optional `formats` | Report directory and the files written |
 | `batch_process` | Process multiple configs in parallel | `module_type`, list of config dicts, optional `format`, `style`, `max_workers` | Summary with successes and failures |
-| `compare_visualizations` | Diff two visualizations | Two config dicts of the same type | Diff report with added/removed/changed elements |
+| `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
 
 ---
 

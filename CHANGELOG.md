@@ -20,6 +20,7 @@ For usecvislib 0.6.0 and usecvislib-mcp 0.5.0.
 - Style discovery: removed a nonexistent Python module (`usecvislib.styles`) and CLI subcommand (`usecvislib styles list`), and the claim that an invalid style ID returns the valid list (it falls back to the default with a warning)
 - Integration and CI/CD examples used CLI subcommands that do not exist (`usecvislib validate`, `batch`, `report`, `serve`); they now use the real `usecvis` CLI, verified against the bundled templates
 - Quick start: `usecvislib-mcp` takes no `serve` argument
+- `convert_to_mermaid`, `detect_config_type`, `generate_report` and `compare_visualizations` now document every type they support (usecvislib-mcp 0.5.0); added a section on comparing versions
 
 ## [1.3] - 2026-03-01
 

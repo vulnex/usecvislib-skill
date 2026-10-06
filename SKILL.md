@@ -495,10 +495,10 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 
 ### Report Generation (`generate_report`)
 
-- Accepts any Pattern A visualization type (`attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`)
-- Produces reports in multiple formats simultaneously
+- Accepts every file-based visualization type: `attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`
+- Produces reports in multiple formats simultaneously: JSON and YAML of the config, a Markdown summary with the statistics, and one CSV per tabular section (e.g. `hosts`, `techniques`, `events`)
 - Default formats: `["json", "csv", "md"]`
-- Returns a directory with all generated files
+- Returns the report directory and the files actually written
 
 ### Batch Processing (`batch_process`)
 
@@ -511,9 +511,14 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 
 ### Mermaid Export (`convert_to_mermaid`)
 
-- Converts attack trees, attack graphs, and threat models to Mermaid diagram syntax
-- Useful for embedding in Markdown documentation
-- Auto-detects visualization type from config structure
+- Converts attack trees, attack graphs, threat models, kill chains, incident timelines, vulnerability trees, privilege gradients, component diagrams, dependency graphs, MAESTRO models and custom/cloud node-and-edge diagrams to Mermaid syntax
+- Useful for embedding in Markdown documentation (GitHub, GitLab and most wikis render Mermaid)
+- Auto-detects the visualization type and returns it as `viz_type`; pass `viz_type` to get an error instead of a wrong conversion when the config is not what you expect
+
+### Comparing Versions (`compare_visualizations`)
+
+- Diffs two versions of a config of the same type (`attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`) and lists added, removed and modified paths
+- Use it to review changes between assessments, e.g. new techniques detected in a kill chain or new CVEs in a vulnerability tree
 
 ---
 
@@ -521,10 +526,10 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 
 ### Config Type Detection (`detect_config_type`)
 
-Pass any config dict to automatically identify the visualization type. Confidence levels:
+Pass any config dict to identify its visualization type, using the same detection USecVisLib uses for Mermaid export. Types: `attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`, `cloud_diagram`, `custom_diagram`, `access_graph`, `mermaid`, or `unknown`. Confidence levels:
 
-- **high**: Unique structural markers found (e.g., `tree.root` for attack trees)
-- **medium**: Probable match based on field patterns
+- **high**: Unique structural markers found (e.g., `tree.root` for attack trees, `killchain` + `techniques` for kill chains)
+- **medium**: Probable match (e.g., a node-and-edge config without a custom diagram `schema`)
 - **low**: Ambiguous, may need manual specification
 
 ### CVSS Version Detection (`calculate_cvss_score`)
