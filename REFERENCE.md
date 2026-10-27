@@ -1,6 +1,6 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (64 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (65 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -11,10 +11,10 @@ Rendered examples of every template, engine and style preset: **[USecVisLib gall
 | Function | Description | Input | Output |
 |---|---|---|---|
 | `generate_attack_tree` | Generate attack tree visualization | Config dict with `tree`, `nodes`, `edges` | Image file path |
-| `generate_attack_graph` | Generate attack graph visualization | Config dict with `graph`, `hosts`, `vulnerabilities`, `exploits` | Image file path |
+| `generate_attack_graph` | Generate attack graph visualization | Config dict with `graph`, `hosts`, `vulnerabilities`, `exploits`; optional grouping (below) | Image file path |
 | `generate_threat_model` | Generate threat model DFD | Config dict with `model`, `processes`, `datastores`, `externals`, `dataflows`; optional `engine` (usecvislib or pytm) | Image file path |
 | `generate_cloud_diagram` | Generate cloud architecture diagram | Config dict with `diagram`, `nodes`, `edges`, optional `clusters` | Image file path |
-| `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones`, `components`, `influences` | Image file path |
+| `generate_privilege_gradient` | Generate privilege gradient map | Config dict with `gradient`, `zones` (each with `trust_level`), `components`, `influences`; optional grouping (below) | Image file path |
 | `generate_component_diagram` | Generate layered component diagram | Config dict with `title`, `layers` (each with `components`), `connections` | Image file path |
 | `generate_dependency_graph` | Generate module dependency graph | Config dict with `title`, `modules`, `dependencies`, optional `circular` | Image file path |
 | `generate_custom_diagram` | Generate schema-driven custom diagram | Config dict with `diagram`, `schema`, `nodes`, `edges`, optional `clusters` | Image file path |
@@ -31,8 +31,18 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 | Parameter | Values | Available on |
 |---|---|---|
-| `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view) |
+| `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view), `batch_process`, `render_drift` |
 | `shine` | `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
+
+**Grouping options** (attack graph, privilege gradient, `render_drift`):
+
+| Parameter | Values | Notes |
+|---|---|---|
+| `group_by` | a host field (e.g. `zone`), `ip/24` or `ip6/64` for attack graphs; a component field (e.g. `role`) for privilege gradients | An element's own `group` field also groups it. Privilege-gradient groups never span zones (ids `<zone>/<value>`) |
+| `collapse` | `"all"` / `true`, `"auto"`, `"none"`, or a list of group ids | Collapsed groups become one summary card with member counts (and inversion counts for gradients); merged edges read `×N` |
+| `max_nodes` | 1-10000, default 300 | Node target for `collapse="auto"` |
+| `keep` | `"inversions"` | Privilege gradients only: keep every inversion endpoint drawn next to its collapsed group |
+| `keep_ids` | list of component ids | Privilege gradients only: keep these components drawn next to their collapsed group |
 
 ---
 
@@ -51,7 +61,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 | Function | Description | Input | Output |
 |---|---|---|---|
 | `validate_attack_graph` | Validate attack graph config structure | Config dict | Validation result with errors |
-| `get_attack_graph_stats` | Get graph statistics | Config dict | Node/edge counts, zone distribution |
+| `get_attack_graph_stats` | Get graph statistics | Config dict, optional `group_by` | Node/edge counts, zone distribution; per-group counts under `groups` with `group_by` |
 | `find_attack_paths` | Find all paths between two nodes | Config dict, `source`, `target`, optional `max_paths`, `max_depth` | List of paths with cumulative CVSS |
 | `analyze_critical_nodes` | Identify critical infrastructure nodes | Config dict, optional `top_n` | Ranked list of critical nodes |
 | `find_chokepoints` | Find defensive chokepoint positions | Config dict, optional `top_n` | List of chokepoint nodes with impact scores |
@@ -90,7 +100,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 | Function | Description | Input | Output |
 |---|---|---|---|
 | `validate_privilege_gradient` | Validate privilege gradient config structure | Config dict | Validation result with errors |
-| `get_privilege_gradient_stats` | Get gradient statistics | Config dict | Zone count, component count, influence metrics |
+| `get_privilege_gradient_stats` | Get gradient statistics | Config dict, optional `group_by` | Zone count, component count, influence metrics; per-group members and inversions under `groups` with `group_by` |
 | `detect_privilege_inversions` | Find trust boundary violations | Config dict | List of inversions with severity |
 | `analyze_zone_influence` | Analyze cross-zone influence patterns | Config dict | Influence matrix with zone-pair metrics |
 
@@ -148,7 +158,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 ---
 
-## Utility Tools (7)
+## Utility Tools (8)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
@@ -157,8 +167,9 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 | `detect_config_type` | Auto-detect visualization type from config (all 13 types) | Config dict | Type name with confidence level |
 | `export_data` | Export visualization data | Config dict, `format` (json/yaml/csv/md) | Formatted string or file path |
 | `generate_report` | Generate multi-format report | Config dict, `viz_type` (any file-based type), optional `formats` | Report directory and the files written |
-| `batch_process` | Process multiple configs in parallel | `module_type`, list of config dicts, optional `format`, `style`, `max_workers` | Summary with successes and failures |
+| `batch_process` | Process multiple configs in parallel | `module_type`, list of config dicts, optional `format`, `style`, `max_workers`, `render_engine` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
+| `render_drift` | Draw what changed between two versions | `old_config`, `new_config`, `viz_type` (`attack_graph` or `privilege_gradient`); optional `format`, `render_engine`, `style`, `show_unchanged` (default true), `ignore_paths`, `diff_colors`, grouping options | Image with `summary`, `has_changes`, `changes`; for gradients `inversions` (`new`, `fixed`, `changed`) |
 
 ---
 
@@ -183,12 +194,12 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 64 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 65 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |
 
-CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts incl. `digraph`, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`.
+CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts incl. `digraph`, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`, `--group-by` / `--collapse` / `--max-nodes` (modes 3 and 6), `--keep` / `--keep-ids` (mode 6), `--diff <old file>` with `--changes-only` / `--diff-colors` (drift, modes 3 and 6).
 
 ---
 

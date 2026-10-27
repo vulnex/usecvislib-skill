@@ -4,11 +4,11 @@
     "description": "Trust zones for a typical web application with CDN, app tier, and data stores"
   },
   "zones": {
-    "external": {"label": "External / Untrusted", "level": 0, "color": "#e74c3c"},
-    "dmz": {"label": "DMZ", "level": 1, "color": "#f39c12"},
-    "app_tier": {"label": "Application Tier", "level": 2, "color": "#3498db"},
-    "data_tier": {"label": "Data Tier", "level": 3, "color": "#2ecc71"},
-    "admin": {"label": "Admin / Management", "level": 4, "color": "#9b59b6"}
+    "external": {"label": "External / Untrusted", "trust_level": 0, "color": "#e74c3c"},
+    "dmz": {"label": "DMZ", "trust_level": 1, "color": "#f39c12"},
+    "app_tier": {"label": "Application Tier", "trust_level": 2, "color": "#3498db"},
+    "data_tier": {"label": "Data Tier", "trust_level": 3, "color": "#2ecc71"},
+    "admin": {"label": "Admin / Management", "trust_level": 4, "color": "#9b59b6"}
   },
   "components": {
     "cdn": {"label": "CDN", "zone": "external", "type": "network"},

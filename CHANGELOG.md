@@ -11,9 +11,16 @@ For usecvislib 0.6.0 and usecvislib-mcp 0.5.0.
 - Render engines section: the built-in SVG engine (`render_engine="svg"`, `sv_*` presets) and `shine`
 - Workflows 5-7: Incident Response Report, Software Supply-Chain Review, Agentic AI Threat Model
 - Links to the render gallery (https://vulnex.github.io/usecvislib-gallery/)
+- Drift: `render_drift` (usecvislib-mcp 0.5.0, 65 tools) in the selection table, a "Drift Picture" section next to comparing versions, Workflow 8 (Re-assessment), and the reference
+- Grouping for large graphs: `group_by`, `collapse`, `max_nodes` on attack graphs and privilege gradients, `keep` / `keep_ids` on privilege gradients, per-group statistics (`group_by` on the stats tools); a grouping options table in REFERENCE.md
+- Privilege gradients with the SVG engine (`render_engine`), and `render_engine` on `batch_process`
+- Kill chains: the `atlas` framework (MITRE ATLAS); inferred (hypothesis) techniques, exploits and edges; multi-source findings (`sources`, `source_count`)
+- REFERENCE.md: the CLI grouping, keep and drift flags
 - REFERENCE.md: the 14 new MCP tools (63 total), engine options, 19 MCP resources, CLI modes and flags
 
 ### Fixed
+- Privilege gradient zones used `level`, which the library ignores (it reads `trust_level`): every zone sat at trust 0, so no inversion was ever found. The configuration snippet and `examples/privilege_gradient_web.json` now use `trust_level` (the example now shows 5 inversions instead of none)
+- Inversions were described as flows from higher to lower trust; they are influences from a lower-trust zone into a higher-trust one, with severity from the trust gap
 - Examples that did not work with the library: `component_diagram_layered.json` (old dict format, rendered empty), `custom_diagram_flowchart.json` (not schema-driven, crashed), `cloud_aws_three_tier.json` (nested `children` clusters, which the library does not support). All 12 config examples now validate and render; `dependency_graph_modules.json` moved to the canonical `title`/`modules` list format
 - Component diagram, dependency graph, custom diagram and cloud cluster sections documented formats the library does not read
 - Style prefixes: component diagrams use `cd`, not `cmp`; added `kc`, `tl`, `vt`, `ma` and `sv`

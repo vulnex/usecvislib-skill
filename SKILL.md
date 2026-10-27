@@ -29,8 +29,9 @@ Match the security question to the right visualization type and tools.
 | What happened during the incident, and when? | Incident Timeline | `generate_incident_timeline` | `validate_incident_timeline`, `get_incident_timeline_stats` |
 | Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
+| What changed since the last assessment? | Drift picture (attack graph or privilege gradient) | `render_drift` | `compare_visualizations` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 64-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 65-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -72,6 +73,9 @@ Structure: network topology with hosts, vulnerabilities, exploits.
 - **Services**: Map to hosts with port/protocol
 - **Config keys**: `graph`, `hosts`, `vulnerabilities`, `exploits`
 - **Optional fields**: `privileges` (privilege definitions), `services` (port/protocol mappings per host), `network_edges` (explicit network topology links between hosts)
+- **Large networks**: `generate_attack_graph(group_by="zone")` clusters hosts by a host field (or a host's own `group`; `ip/24` groups by network). `collapse="all"`, `"auto"` (with `max_nodes`, default 300) or a list of group ids folds groups into one summary card with member and finding counts; merged edges read `×N`. `get_attack_graph_stats(group_by=...)` returns per-group counts
+- **Hypotheses**: mark an exploit or network edge `inferred = true` (or `confidence = "hypothesis"`) when it is suspected, not observed; it is drawn dashed and faded
+- **Several tools agree**: `sources = ["nuclei", "nessus"]` (or `source_count = 2`) on any host, vulnerability, privilege, service or exploit adds a "confirmed by N sources" mark
 
 *Note: IP addresses in examples are fictional (RFC 1918 private ranges) and for illustration only.*
 
@@ -174,18 +178,19 @@ See [examples/cloud_aws_three_tier.json](examples/cloud_aws_three_tier.json) for
 
 Structure: trust zones with components and cross-zone influences.
 
-- **Zones**: Define trust levels (0 = untrusted, higher = more trusted)
+- **Zones**: Give each a `trust_level` (0 = untrusted, higher = more trusted). The field is `trust_level`, not `level`: a zone without it sits at 0, and no inversion is found
 - **Components**: Assign each to a zone
-- **Influences**: Cross-zone data flows (from/to component IDs)
-- **Inversions**: `detect_privilege_inversions` finds flows from higher to lower trust
+- **Influences**: Cross-zone data flows (from/to component IDs, optional `type`: `data`, `feedback`, `resource`, `control`)
+- **Inversions**: `detect_privilege_inversions` finds influences from a lower-trust zone into a higher-trust one; severity follows the trust gap (1 medium, 2 high, 3+ critical)
+- **Large estates**: `group_by="role"` (a component field, or a component's own `group`) groups components inside their zone (ids `<zone>/<value>`); `collapse` and `max_nodes` fold groups into summary cards that count members and inversions. `keep="inversions"` or `keep_ids=[...]` keeps chosen components drawn next to their collapsed group
 - **Config keys**: `gradient`, `zones`, `components`, `influences`
 
 ```json
 {
   "gradient": {"name": "...", "description": "..."},
   "zones": {
-    "external": {"label": "External", "level": 0},
-    "dmz": {"label": "DMZ", "level": 1}
+    "external": {"label": "External", "trust_level": 0},
+    "dmz": {"label": "DMZ", "trust_level": 1}
   },
   "components": {
     "cdn": {"label": "CDN", "zone": "external"},
@@ -288,7 +293,8 @@ See [examples/custom_diagram_flowchart.json](examples/custom_diagram_flowchart.j
 
 Structure: techniques placed in phase columns, colored by detection and mitigation coverage.
 
-- **Framework**: `kill_chain` (Lockheed Martin's 7 phases), `attack` (MITRE ATT&CK tactics) or `custom` with your own `phases` list
+- **Framework**: `kill_chain` (Lockheed Martin's 7 phases), `attack` (MITRE ATT&CK tactics), `atlas` (MITRE ATLAS tactics, for attacks on AI/ML systems) or `custom` with your own `phases` list
+- **Hypotheses**: `inferred = true` (or `confidence = "hypothesis"`) on a technique you suspect but have not observed; it keeps its coverage color but is drawn faded and dashed, and `get_kill_chain_stats` counts it under `inferred_techniques`
 - **Techniques**: Keyed by ID (e.g. `T1566.001`) with `name`, `phase`, `severity`, `detected`, `mitigated`, and optional `detection`/`mitigation` notes
 - **Incidents**: Ordered technique IDs per incident draw the attack path across phases
 - **Gaps**: `analyze_kill_chain_coverage` lists undetected, unmitigated and critical-gap techniques; `get_kill_chain_stats` returns coverage percentages
@@ -404,8 +410,8 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` for 
 
 - **Use it for**: interactive, self-contained SVG to embed in web pages or reports (PNG and PDF are also available)
 - **Styles**: `sv_*` presets (`sv_default`, `sv_dark`, `sv_corporate`, `sv_minimal`, plus `sv_security`, `sv_neon` or `sv_print` depending on the module). Leaving `style` at the tool default picks `sv_default`
-- **Available for**: attack trees, attack graphs, threat models (DFD only), component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view
-- **Not available**: `dot` output, privilege gradients, binary analysis, the MAESTRO `layered` and `heatmap` views
+- **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view
+- **Not available**: `dot` output, binary analysis, the MAESTRO `layered` and `heatmap` views
 
 `shine=True` restyles Graphviz SVG output (modern fonts, drop shadows, hover emphasis). It needs `format="svg"` with the Graphviz engine.
 
@@ -482,6 +488,13 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 3. **Visualize**: `generate_maestro_threat_model` with `view="layered"` for the architecture, `graph` for cross-layer attack chains
 4. **Hand off**: `export_maestro` with `target="stride"` and feed the result to `generate_threat_model`; `attack_graph` and `privilege_gradient` work the same way
 
+### Workflow 8: Re-assessment (What Changed?)
+
+1. **Keep versions**: Save each assessment's attack graph or privilege gradient config (week 1, week 2; Q1, Q2)
+2. **List the changes**: `compare_visualizations` on the two configs for added, removed and modified paths
+3. **Draw the drift**: `render_drift` with the older and newer config; on a large network add `group_by` and `collapse="all"` so groups show how many members changed
+4. **Report the trust boundary**: for privilege gradients, read `inversions` from the result: new violations to fix, fixed ones to close, and changed ones whose severity moved
+
 ---
 
 ## 5. Export and Output Guidance
@@ -521,6 +534,13 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 
 - Diffs two versions of a config of the same type (`attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`) and lists added, removed and modified paths
 - Use it to review changes between assessments, e.g. new techniques detected in a kill chain or new CVEs in a vulnerability tree
+
+### Drift Picture (`render_drift`)
+
+- Draws the newer version of an attack graph or privilege gradient with what changed since the older one: added elements outlined with `+`, removed ones faded with `−`, modified ones outlined with `~`
+- Takes `old_config`, `new_config` and `viz_type` (`attack_graph` or `privilege_gradient`), plus `format`, `render_engine`, `style`, `show_unchanged` (default `true`; `false` draws only the changes and their neighbours), `ignore_paths`, `diff_colors`, and the grouping options (`group_by`, `collapse`, `max_nodes`; `keep`, `keep_ids` for gradients)
+- Returns the image with `summary` (added / removed / modified counts) and `changes`; for privilege gradients, `inversions` lists the `new`, `fixed` and `changed` (severity or trust gap) trust-boundary violations
+- Use `compare_visualizations` for a list of changes on any type; use `render_drift` when you want the picture. Examples of both in the [gallery](https://vulnex.github.io/usecvislib-gallery/#drift)
 
 ---
 
