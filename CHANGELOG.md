@@ -4,7 +4,7 @@ All notable changes to the USecVisLib Skill are documented in this file.
 
 ## [1.4] - Unreleased
 
-For usecvislib 0.6.0 and usecvislib-mcp 0.5.0.
+For usecvislib 0.6.1 and usecvislib-mcp 0.5.0.
 
 ### Added
 - Kill chain / MITRE ATT&CK, incident timeline, vulnerability dependency tree and MAESTRO (agentic AI) coverage: selection-table rows, configuration sections with JSON snippets, and examples (`kill_chain_apt_intrusion.json`, `incident_timeline_ransomware.json`, `vuln_tree_log4shell.json`, `maestro_multi_agent_support.json`)

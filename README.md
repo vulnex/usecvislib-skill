@@ -24,8 +24,8 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 # Skill (https://github.com/vulnex/usecvislib-skill — this repo)
 # Clone or install via your agent's skill mechanism (see step 2)
 
-# Library (https://github.com/vulnex/usecvislib), 0.6.0 or later
-pip install "usecvislib>=0.6.0"
+# Library (https://github.com/vulnex/usecvislib), 0.6.1 or later
+pip install "usecvislib>=0.6.1"
 
 # MCP server (https://github.com/vulnex/usecvislib-mcp), 0.5.0 or later
 pip install "usecvislib-mcp>=0.5.0"
