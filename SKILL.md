@@ -1,6 +1,6 @@
 ---
 name: usecvislib
-version: "1.4"
+version: "1.5"
 description: Expert guidance for generating security visualizations with the USecVisLib library ecosystem
 ---
 
@@ -30,8 +30,10 @@ Match the security question to the right visualization type and tools.
 | Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
 | What changed since the last assessment? | Drift picture (attack graph or privilege gradient) | `render_drift` | `compare_visualizations` |
+| Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
+| Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 65-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 66-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -412,6 +414,7 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` for 
 - **Styles**: `sv_*` presets (`sv_default`, `sv_dark`, `sv_corporate`, `sv_minimal`, plus `sv_security`, `sv_neon` or `sv_print` depending on the module). Leaving `style` at the tool default picks `sv_default`
 - **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view
 - **Not available**: `dot` output, binary analysis, the MAESTRO `layered` and `heatmap` views
+- **Interactive output** (usecvislib 0.7.0): `format="html"` writes one offline page with the picture and its interactive UI (details on click, search, filters, STRIDE / coverage / critical-node overlays, attack paths, attack-tree folding). See "Interactive Page and Model" in section 5
 
 `shine=True` restyles Graphviz SVG output (modern fonts, drop shadows, hover emphasis). It needs `format="svg"` with the Graphviz engine.
 
@@ -507,6 +510,13 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 | `yaml` | Human-readable configs | Returns string directly |
 | `csv` | Spreadsheets, tabular analysis | Writes file, returns path + row count |
 | `md` | Documentation, reports | Returns markdown table string |
+
+### Interactive Page and Model (`format="html"`, `get_interactive_model`)
+
+- **Page**: any SVG-engine `generate_*` tool with `format="html"` and `render_engine="svg"` writes one offline HTML file: the picture, its data, and an interactive UI (details, search, filters, overlays, attack paths, folding, keyboard). Nothing is loaded from the network
+- **`details`**: `full` (default) embeds everything from the config behind the picture (descriptions, threats, mitigations, CVEs), which can be more than the picture shows. Use `minimal` (labels, kinds, severity, structure) when the page leaves the team, and say so to the user
+- **Model**: `get_interactive_model(module, config, style, details, options)` returns the same data as JSON: nodes, edges and groups as drawn, each with fields and lists, plus views (`attack_paths`, `critical`, `stride`, `coverage`, `impact`, `inversions`, `cycles`, `chains`, `metrics`). Use it to answer questions about a picture (which techniques are gaps, which hosts are critical, what threatens a data flow) instead of reading the SVG
+- **Ids**: model ids are the picture's sanitized ids (`web.01` becomes `web_01`); two ids that sanitize alike are a validation error, so validate first
 
 ### Report Generation (`generate_report`)
 

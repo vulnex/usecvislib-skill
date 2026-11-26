@@ -11,7 +11,7 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 | File | Description |
 |------|-------------|
 | `SKILL.md` | Core skill — visualization selection, config best practices, workflows |
-| `REFERENCE.md` | Complete tool catalog (65 tools), render engines, style discovery, integration methods, CI/CD examples |
+| `REFERENCE.md` | Complete tool catalog (66 tools), render engines, style discovery, integration methods, CI/CD examples |
 | `examples/` | Sample JSON configs for 12 visualization types plus a binary-triage workflow; each validates and renders with usecvislib 0.6 |
 | `CHANGELOG.md` | Version history and release notes |
 | `CONTRIBUTING.md` | Contribution guidelines for examples and documentation |
@@ -24,8 +24,8 @@ See every template and style preset rendered in the **[USecVisLib gallery](https
 # Skill (https://github.com/vulnex/usecvislib-skill — this repo)
 # Clone or install via your agent's skill mechanism (see step 2)
 
-# Library (https://github.com/vulnex/usecvislib), 0.6.1 or later
-pip install "usecvislib>=0.6.1"
+# Library (https://github.com/vulnex/usecvislib), 0.7.0 or later
+pip install "usecvislib>=0.7.0"
 
 # MCP server (https://github.com/vulnex/usecvislib-mcp), 0.5.0 or later
 pip install "usecvislib-mcp>=0.5.0"
@@ -50,7 +50,7 @@ See the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) repo for agen
 usecvislib-mcp
 ```
 
-Once your agent connects, all 65 tools (e.g., `generate_attack_tree`, `generate_maestro_threat_model`) are available.
+Once your agent connects, all 66 tools (e.g., `generate_attack_tree`, `generate_maestro_threat_model`) are available.
 
 ## Supported Agents
 
@@ -76,7 +76,7 @@ Agent-specific MCP configuration lives in the [usecvislib-mcp](https://github.co
             │          │          │
      ┌──────▼──┐  ┌────▼────┐  ┌─▼──────┐
      │MCP Server│  │   CLI   │  │REST API│  ← Integration layer
-     │(65 tools)│  │         │  │        │  (agent setup in usecvislib-mcp)
+     │(66 tools)│  │         │  │        │  (agent setup in usecvislib-mcp)
      └──────┬───┘  └────┬────┘  └─┬──────┘
             │          │          │
      ┌──────▼──────────▼──────────▼───────┐
@@ -96,7 +96,7 @@ Agent-specific MCP configuration lives in the [usecvislib-mcp](https://github.co
 
 - **Visualization Selection Guide** — maps security questions to the right visualization type and tools
 - **Configuration Best Practices** — per-type guidance for 13 visualization types (including kill chains, incident timelines, vulnerability dependency trees and MAESTRO agentic-AI threat models) with inline JSON snippets
-- **Style Recommendations and Render Engines** — style presets matched to audience, when to use the built-in SVG engine (`render_engine="svg"`) or `shine`
+- **Style Recommendations and Render Engines** — style presets matched to audience, when to use the built-in SVG engine (`render_engine="svg"`) or `shine`, and interactive output (`format="html"`, `get_interactive_model`)
 - **Workflow Orchestration** — 7 multi-step workflows: Comprehensive Security Assessment, Binary Triage Pipeline, Cloud Security Review, Attack Surface Mapping, Incident Response Report, Software Supply-Chain Review, Agentic AI Threat Model
 - **Export and Output Guidance** — data export formats, report generation, batch processing, Mermaid conversion
 - **Auto-Detection Guidance** — config type detection, CVSS version detection, style fallback behavior

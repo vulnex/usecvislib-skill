@@ -1,6 +1,6 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (65 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (66 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -25,13 +25,14 @@ Rendered examples of every template, engine and style preset: **[USecVisLib gall
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `format`, `style` | `{"charts": [...]}`: entropy, distribution, wind rose, heatmap and digraph, each with its file path (or base64 data) |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
 
-Visualization generators accept optional `format` (png, svg, pdf, and dot for Graphviz output) and `style` (e.g. `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
+Visualization generators accept optional `format` (png, svg, pdf, dot for Graphviz output, and html for the interactive page with the SVG engine) and `style` (e.g. `"at_corporate"`, `"ag_dark"`). Cloud diagrams use provider icons instead of style presets.
 
 **Engine options**:
 
 | Parameter | Values | Available on |
 |---|---|---|
 | `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view), `batch_process`, `render_drift` |
+| `details` | `full` (default) or `minimal`: what the `format="html"` page embeds (minimal: labels, kinds, severity, structure) | the ten SVG-engine generate tools |
 | `shine` | `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
 
 **Grouping options** (attack graph, privilege gradient, `render_drift`):
@@ -158,7 +159,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 
 ---
 
-## Utility Tools (8)
+## Utility Tools (9)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
@@ -169,6 +170,7 @@ Visualization generators accept optional `format` (png, svg, pdf, and dot for Gr
 | `generate_report` | Generate multi-format report | Config dict, `viz_type` (any file-based type), optional `formats` | Report directory and the files written |
 | `batch_process` | Process multiple configs in parallel | `module_type`, list of config dicts, optional `format`, `style`, `max_workers`, `render_engine` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
+| `get_interactive_model` | Interactive model of an SVG-engine picture (usecvislib 0.7.0) | `module` (attack_tree, threat_model, attack_graph, privilege_gradient, component_diagram, dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro), config dict, optional `style`, `details` (`full` / `minimal`), `options` (`mode`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`) | JSON: `nodes`, `edges`, `groups`, `facets`, `views` (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, metrics) |
 | `render_drift` | Draw what changed between two versions | `old_config`, `new_config`, `viz_type` (`attack_graph` or `privilege_gradient`); optional `format`, `render_engine`, `style`, `show_unchanged` (default true), `ignore_paths`, `diff_colors`, grouping options | Image with `summary`, `has_changes`, `changes`; for gradients `inversions` (`new`, `fixed`, `changed`) |
 
 ---
@@ -194,7 +196,7 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 65 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 66 tools, 19 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |

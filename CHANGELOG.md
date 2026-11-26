@@ -2,6 +2,17 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
+## [1.5] - Unreleased
+
+For usecvislib 0.7.0 and usecvislib-mcp 0.6.0.
+
+### Added
+- Interactive output: `format="html"` (the offline interactive page) with the `details` option (`full` / `minimal`, and when to use minimal), and `get_interactive_model` (66 tools) to answer questions about a picture from its JSON model: selection-table rows, a Render Engines bullet, and an "Interactive Page and Model" section
+- REFERENCE.md: `get_interactive_model` in the utility tools, the `details` engine option, `html` in the format list
+
+### Changed
+- Requires usecvislib 0.7.0 or later
+
 ## [1.4] - Unreleased
 
 For usecvislib 0.6.1 and usecvislib-mcp 0.5.0.
