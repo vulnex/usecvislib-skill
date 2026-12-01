@@ -1,0 +1,85 @@
+{
+  "matrix": {
+    "name": "Hardening scorecard",
+    "row_header": "binary",
+    "columns": [
+      "pie",
+      "nx",
+      "relro",
+      "canary",
+      "fortify",
+      "cfi",
+      "codesign",
+      "hardened_runtime",
+      "stack_clash",
+      "shadow_stack",
+      "safe_stack",
+      "bti"
+    ],
+    "default_state": "n/a",
+    "column_labels": {
+      "pie": "PIE",
+      "nx": "NX",
+      "relro": "RELRO",
+      "canary": "Stack canary",
+      "fortify": "FORTIFY_SOURCE",
+      "cfi": "CFI",
+      "codesign": "Code signature",
+      "hardened_runtime": "Hardened runtime",
+      "stack_clash": "Stack clash protection",
+      "shadow_stack": "Shadow stack",
+      "safe_stack": "SafeStack",
+      "bti": "BTI"
+    }
+  },
+  "rows": [
+    {
+      "id": "bin-1",
+      "label": "agent-a (x86_64)",
+      "tooltip": "/usr/bin/agent-a",
+      "attrs": {
+        "data-record": "bin-1"
+      },
+      "cells": {
+        "pie": {
+          "state": "present",
+          "tooltip": "ET_DYN",
+          "attrs": {
+            "data-record": "fact-0001"
+          }
+        },
+        "nx": "present",
+        "relro": "partial",
+        "canary": "absent",
+        "fortify": "partial",
+        "cfi": "unknown"
+      }
+    },
+    {
+      "id": "bin-2",
+      "label": "agent-a (arm64)",
+      "cells": {
+        "pie": "present",
+        "nx": "present",
+        "relro": "present",
+        "canary": "present",
+        "bti": "absent"
+      }
+    },
+    {
+      "id": "bin-3",
+      "label": "updater (x86_64)",
+      "tooltip": "/opt/agent/bin/updater",
+      "cells": {
+        "pie": "present",
+        "nx": "present",
+        "relro": "present",
+        "canary": "present",
+        "fortify": "present",
+        "cfi": "absent",
+        "stack_clash": "present",
+        "shadow_stack": "unknown"
+      }
+    }
+  ]
+}

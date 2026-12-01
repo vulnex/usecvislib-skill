@@ -28,12 +28,14 @@ Match the security question to the right visualization type and tools.
 | Where are our detection and mitigation gaps? | Kill Chain / MITRE ATT&CK | `generate_kill_chain` | `validate_kill_chain`, `get_kill_chain_stats`, `analyze_kill_chain_coverage` |
 | What happened during the incident, and when? | Incident Timeline | `generate_incident_timeline` | `validate_incident_timeline`, `get_incident_timeline_stats` |
 | Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
+| How hardened is each binary, or covered each system? (scorecards, control coverage) | Matrix / Scorecard | `generate_matrix` | `validate_matrix`, `get_matrix_stats` |
+| Is this binary packed? Which sections look compressed or encrypted? | Section Map (entropy you measured) | `generate_section_map` | `validate_section_map`, `get_section_map_stats` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
 | What changed since the last assessment? | Drift picture (attack graph or privilege gradient) | `render_drift` | `compare_visualizations` |
 | Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
 | Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 66-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 72-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -301,6 +303,7 @@ Structure: techniques placed in phase columns, colored by detection and mitigati
 - **Incidents**: Ordered technique IDs per incident draw the attack path across phases
 - **Gaps**: `analyze_kill_chain_coverage` lists undetected, unmitigated and critical-gap techniques; `get_kill_chain_stats` returns coverage percentages
 - **Honesty rule**: Mark a technique `detected` only if an alert would fire today
+- **Other meanings of "detected"**: when the techniques are those a sample or a run was *seen using* rather than a defender's coverage, set `killchain.legend` (e.g. `{"detected": "observed", "full": "observed, mitigated", "partial": "observed", "none": "not observed", "chip_detected": "O"}`): the legend, chips, details, filter and report then say "observed" instead of implying a defensive assessment
 - **Config keys**: `killchain`, `techniques`, optional `incidents`
 
 ```json
@@ -323,7 +326,9 @@ Structure: timestamped events in lanes, with response-phase bands.
 - **Phases**: Bands with `name`, `start`, `end`, `color`. Phase names containing "detect", "contain" and "recover"/"eradicat"/"resolution" give `time_to_detect`, `time_to_contain` and `time_to_resolve`, measured from the first event
 - **Modes**: `swimlane` (lanes), `gantt` (overlap), `vertical` (report-friendly), `compact` (dense)
 - **Lanes**: Keep to 3-6 actors or systems
-- **Config keys**: `incident`, `events`, optional `phases`
+- **Short runs** (a program run of milliseconds to minutes): on the clock axis every event reads `10:00`. Pass `axis="relative"` (ticks on offsets from the first event: `+0 ms`, `+200 ms`, `+5 s`) or, for bursts milliseconds apart within minutes, `axis="ordinal"` (one slot per event in order; SVG engine). `time_format` sets the labels: `clock`, `relative` (`+0.42 s`), `none` or a strftime pattern. Put the process or actor in `lane`, not in the title
+- **Linking back**: an event's `attrs` (e.g. `{"data-record": "evt-1"}`) are written onto the drawn event, so a page embedding the SVG can open the record on click
+- **Config keys**: `incident` (optional `axis`, `time_format`), `events`, optional `phases`
 
 ```json
 {
@@ -389,6 +394,40 @@ Structure: agents and assets mapped onto MAESTRO's 7 layers, with threats from a
 
 See [examples/maestro_multi_agent_support.json](examples/maestro_multi_agent_support.json) for a full multi-agent customer support system.
 
+### Matrix / Scorecard
+
+Structure: rows by columns, each cell in one of a few named states with its own color. Always drawn by the SVG engine (no `dot`).
+
+- **States**: omit `states` for the hardening-scorecard set (present, partial, absent, unknown, `na` shown "n/a"; cells may say `"n/a"`), or define your own best to worst with `label`, `color` and optional `text_color`
+- **Cells**: a state string, or `{"state", "tooltip", "attrs"}`. Columns default to the rows' cells in first-seen order; give `matrix.columns` to fix the order, `column_labels` / `column_tooltips` for headers
+- **Missing cells**: `default_state` fills cells a row leaves out (e.g. `"na"`); otherwise they are drawn empty
+- **Findings**: `worst_state` (default: the last state that is not unknown or n/a) is what `get_matrix_stats` counts (`weakest_columns`) and the HTML report lists
+- **Wide grids**: long column headers turn -45 degrees automatically; `cell_text = "letter"` gives compact single-letter cells
+- **Config keys**: `matrix`, optional `states`, `rows`
+
+```json
+{
+  "matrix": {"name": "Hardening scorecard", "row_header": "binary", "default_state": "na",
+             "column_labels": {"pie": "PIE", "nx": "NX"}},
+  "rows": [{"id": "bin-1", "label": "agent (x86_64)",
+            "cells": {"pie": {"state": "present", "tooltip": "ET_DYN"}, "nx": "absent"}}]
+}
+```
+
+See [examples/matrix_hardening_scorecard.json](examples/matrix_hardening_scorecard.json) for a full scorecard.
+
+### Section Maps
+
+Structure: one row per section or load segment of a binary, with an entropy bar (0-8 bits/byte) colored by band, under a verdict line. **You supply the entropy** (from your own analysis tool or sandbox); the library never reads the binary. SVG engine only; no CLI mode.
+
+- **Regions**: `name`, `kind` (`section`, or `segment`, drawn bold), `offset`, `size`, `flags`, `entropy` (null or missing reads "too small"), `small_sample: true` for a lighter bar marked `*`
+- **Bands** (default): below 4.0 padding/tables/strings, below 6.5 code and data, below 7.2 near-compressed, up to 8.0 compressed or encrypted. Override with `bands: [[upper, label, color], ...]` ascending to 8.0
+- **Verdict**: a string, or `{"text", "status": "ok" | "warn" | "bad", "tooltip"}` (e.g. `bad` for "PACKED (signature): UPX")
+- **Packing hint**: `get_section_map_stats` returns `top_band_regions` (the compressed-or-encrypted regions) and `max_entropy`
+- **Config keys**: `sections`, `regions`, optional `bands`
+
+See [examples/section_map_packed_elf.json](examples/section_map_packed_elf.json) for a UPX-packed binary.
+
 ---
 
 ## 3. Style Recommendations
@@ -402,7 +441,7 @@ Choose styles based on the target audience:
 | Pentest Report | `*_neon` | High contrast, emphasizes severity |
 | Academic / Research | `*_blueprint` | Technical blueprint aesthetic |
 
-Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`). Prefixes: `at` attack tree, `ag` attack graph, `tm` threat model, `bv` binary, `cd` custom and component diagrams, `pg` privilege gradient, `dg` dependency graph, `kc` kill chain, `tl` timeline, `vt` vulnerability tree, `ma` MAESTRO.
+Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`). Prefixes: `at` attack tree, `ag` attack graph, `tm` threat model, `bv` binary, `cd` custom and component diagrams, `pg` privilege gradient, `dg` dependency graph, `kc` kill chain, `tl` timeline, `vt` vulnerability tree, `ma` MAESTRO. Matrices and section maps have only `sv_*` presets.
 
 Not every module has every style. Read the MCP resource `usecvislib://styles/{type}` for the exact list, or compare them visually in the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**. An unknown style ID does not raise an error: the library logs a warning and falls back to the module's default.
 
@@ -412,7 +451,7 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` for 
 
 - **Use it for**: interactive, self-contained SVG to embed in web pages or reports (PNG and PDF are also available)
 - **Styles**: `sv_*` presets (`sv_default`, `sv_dark`, `sv_corporate`, `sv_minimal`, plus `sv_security`, `sv_neon` or `sv_print` depending on the module). Leaving `style` at the tool default picks `sv_default`
-- **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view
+- **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view. Matrices and section maps are drawn by the SVG engine only
 - **Not available**: `dot` output, binary analysis, the MAESTRO `layered` and `heatmap` views
 - **Interactive output** (usecvislib 0.7.0): `format="html"` writes one offline page with the picture and its interactive UI (details on click, search, filters, STRIDE / coverage / critical-node overlays, attack paths, attack-tree folding). See "Interactive Page and Model" in section 5
 
@@ -445,6 +484,7 @@ Rapid binary analysis for malware/firmware review.
 4. **Heatmap**: `analyze_binary_heatmap` for spatial byte pattern visualization
 5. **Format recognition**: `analyze_binary_digraph` to tell code, text, UTF-16 and encrypted data apart
 6. Or simply: `analyze_binary_all` for all five charts in one call
+7. **Per section**: if your tooling measured each section's entropy, `generate_section_map` shows which sections are near the 8 bits/byte ceiling (a packing or encryption hint); `get_section_map_stats` lists them
 
 ### Workflow 3: Cloud Security Review
 
