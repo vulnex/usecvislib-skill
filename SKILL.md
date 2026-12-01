@@ -35,7 +35,7 @@ Match the security question to the right visualization type and tools.
 | Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
 | Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`. See [REFERENCE.md](REFERENCE.md) for the complete 72-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`, `generate_engagement` / `validate_engagement` (several pictures of one assessment, linked), `generate_html_report` (a picture with findings, banner and redaction). See [REFERENCE.md](REFERENCE.md) for the complete 75-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -516,6 +516,7 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 3. **Kill Chain**: Map the observed techniques with `generate_kill_chain` (`framework="attack"`), one incident path
 4. **Gaps**: `analyze_kill_chain_coverage` to list what was not detected or mitigated
 5. **Follow-up**: Use an attack tree (`generate_attack_tree`) for the critical gaps to plan controls
+6. **Deliver**: `generate_engagement` with the timeline and the kill chain as two linked tabs, or `generate_html_report` per picture with `classification` and `redact` for the client
 
 ### Workflow 6: Software Supply-Chain Review
 
@@ -557,6 +558,19 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 - **`details`**: `full` (default) embeds everything from the config behind the picture (descriptions, threats, mitigations, CVEs), which can be more than the picture shows. Use `minimal` (labels, kinds, severity, structure) when the page leaves the team, and say so to the user
 - **Model**: `get_interactive_model(module, config, style, details, options)` returns the same data as JSON: nodes, edges and groups as drawn, each with fields and lists, plus views (`attack_paths`, `critical`, `stride`, `coverage`, `impact`, `inversions`, `cycles`, `chains`, `metrics`). Use it to answer questions about a picture (which techniques are gaps, which hosts are critical, what threatens a data flow) instead of reading the SVG
 - **Ids**: model ids are the picture's sanitized ids (`web.01` becomes `web_01`); two ids that sanitize alike are a validation error, so validate first
+
+### HTML Reports (`generate_html_report`)
+
+- **What**: the interactive page plus the module's findings tables (STRIDE threats, attack paths and critical nodes, coverage gaps, inversions, vulnerabilities, cycles, events, MAESTRO threats, attack-tree steps by CVSS, matrix cells in the worst state, high-entropy sections), each row selecting its element
+- **For clients**: set `title`, `classification` (e.g. `CONFIDENTIAL`, shown top and bottom), `footer` (client, engagement, date) and a `logo` as a base64 `data:image/...` URI (the MCP refuses file paths)
+- **Redaction**: `redact=["IP", "Owner"]` removes those field and list labels from the details, findings and embedded model; `"description"` drops descriptions. The drawn picture is not changed, so keep sensitive values out of labels. Combine with `details="minimal"` for the leanest page
+
+### Engagements (`generate_engagement`)
+
+- **What**: the pictures of one assessment (e.g. the threat model, the attack graph and the kill chain) built together on one page, a tab each. Elements that share a CVE, CWE, ATT&CK or ATLAS id, or the same name, link to each other (**Also in**)
+- **Input**: `pictures=[{"id": "network", "module": "attack_graph", "config": {...}}, ...]` with each module's config inline; optional `title`, `style`, `options` per picture
+- **Name clashes**: if a name means different things across pictures (e.g. "Internet"), pass it in `ignore_labels`; `link_labels=False` links by ids only
+- **Check first**: `validate_engagement` reports bad ids, modules, options and each picture's config problems; `format="json"` returns every picture's model and the shared references instead of a page
 
 ### Report Generation (`generate_report`)
 

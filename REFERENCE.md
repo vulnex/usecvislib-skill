@@ -1,6 +1,6 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (72 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (75 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -175,7 +175,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 
 ---
 
-## Utility Tools (9)
+## Utility Tools (12)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
@@ -187,6 +187,9 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 | `batch_process` | Process multiple configs in parallel | `module_type` (any file-based type, including `matrix`), list of config dicts, optional `format`, `style`, `max_workers`, `render_engine` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
 | `get_interactive_model` | Interactive model of an SVG-engine picture (usecvislib 0.7.0) | `module` (attack_tree, threat_model, attack_graph, privilege_gradient, component_diagram, dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro, matrix, section_map), config dict, optional `style`, `details` (`full` / `minimal`), `options` (`mode`, `axis`, `time_format`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`) | JSON: `nodes`, `edges`, `groups`, `facets`, `views` (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, metrics, matrix states, entropy bands, `facet_labels`) |
+| `generate_engagement` | Build several pictures of one assessment and link what they share | `name`, `pictures` (each `id`, `module`, inline `config`, optional `title`, `style`, `options`), optional `description`, `link_labels`, `ignore_labels`, `format` (`html` / `json`), `details` | One HTML page with a tab per picture, or JSON with every model and the shared references |
+| `validate_engagement` | Validate an engagement | Same as `generate_engagement` without `format` / `details` | Validation result with errors |
+| `generate_html_report` | A picture as an HTML report with findings | `module`, config dict, optional `title`, `classification`, `footer`, `redact` (labels), `findings` (bool), `logo` (data URI only), `style`, `details`, `options` | HTML file path |
 | `render_drift` | Draw what changed between two versions | `old_config`, `new_config`, `viz_type` (`attack_graph` or `privilege_gradient`); optional `format`, `render_engine`, `style`, `show_unchanged` (default true), `ignore_paths`, `diff_colors`, grouping options | Image with `summary`, `has_changes`, `changes`; for gradients `inversions` (`new`, `fixed`, `changed`) |
 
 ---
@@ -212,7 +215,7 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 72 tools, 21 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 75 tools, 21 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |

@@ -9,7 +9,8 @@ For usecvislib 0.7.0 and usecvislib-mcp 0.6.0.
 ### Added
 - Interactive output: `format="html"` (the offline interactive page) with the `details` option (`full` / `minimal`, and when to use minimal), and `get_interactive_model` (66 tools) to answer questions about a picture from its JSON model: selection-table rows, a Render Engines bullet, and an "Interactive Page and Model" section
 - REFERENCE.md: `get_interactive_model` in the utility tools, the `details` engine option, `html` in the format list
-- Matrix / scorecard (72 tools): a selection-table row, a "Matrix / Scorecard" configuration section (default hardening states, cells, `default_state`, `worst_state`, letter cells) and `examples/matrix_hardening_scorecard.json`; REFERENCE.md lists `generate_matrix`, `validate_matrix`, `get_matrix_stats`
+- Engagements and HTML reports (75 tools): "HTML Reports" and "Engagements" sections (client-facing options, redaction, linking pictures, `ignore_labels`), a delivery step in the incident response workflow; REFERENCE.md lists `generate_engagement`, `validate_engagement`, `generate_html_report`
+- Matrix / scorecard: a selection-table row, a "Matrix / Scorecard" configuration section (default hardening states, cells, `default_state`, `worst_state`, letter cells) and `examples/matrix_hardening_scorecard.json`; REFERENCE.md lists `generate_matrix`, `validate_matrix`, `get_matrix_stats`
 - Section maps: a selection-table row, a "Section Maps" section (regions, bands, verdict, the packing hint) with `examples/section_map_packed_elf.json`, and a step in the binary triage workflow; REFERENCE.md lists `generate_section_map`, `validate_section_map`, `get_section_map_stats`
 - Incident timelines of short runs: `axis` (relative, ordinal) and `time_format`, lanes instead of prefixes in titles, and event `attrs` for linking back to records
 - Kill chains: `killchain.legend` when "detected" means "observed" rather than a defender's coverage
