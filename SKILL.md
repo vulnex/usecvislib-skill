@@ -37,7 +37,7 @@ Match the security question to the right visualization type and tools.
 | Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
 | Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`, `generate_engagement` / `validate_engagement` (several pictures of one assessment, linked), `generate_html_report` (a picture with findings, banner and redaction). See [REFERENCE.md](REFERENCE.md) for the complete 75-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`, `generate_engagement` / `validate_engagement` (several pictures of one assessment, linked), `generate_html_report` (a picture with findings, banner and redaction). See [REFERENCE.md](REFERENCE.md) for the complete 79-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
