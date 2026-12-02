@@ -1,6 +1,6 @@
 ---
 name: usecvislib
-version: "1.5"
+version: "1.6"
 description: Expert guidance for generating security visualizations with the USecVisLib library ecosystem
 ---
 
