@@ -2,6 +2,12 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Trend charts: a selection-table row and a "Trend Chart" section (config, styles, Matplotlib only, using `get_trend_stats` as the answer); REFERENCE.md lists `generate_trend_chart`, `validate_trend_chart`, `get_trend_stats` and the `usecvislib://schemas/trend` resource (79 tools, 22 resources)
+- `compare_series` for more than two versions: a selection-table row and a "Series of Versions" section (what the net change leaves out); REFERENCE.md lists it
+
 ## [1.6] - 2026-12-02
 
 For usecvislib 0.7.1 and usecvislib-mcp 0.6.2.

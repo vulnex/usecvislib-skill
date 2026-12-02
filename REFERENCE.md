@@ -1,6 +1,6 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (75 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (79 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
@@ -144,6 +144,14 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 | `validate_incident_timeline` | Validate incident timeline config | Config dict | Validation result with errors |
 | `get_incident_timeline_stats` | Get timeline statistics | Config dict | Event and phase counts, lanes, time span, severity distribution, time to detect/contain/resolve |
 
+### Trend Chart
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `generate_trend_chart` | Metrics over time across snapshots (Matplotlib) | Config dict (`trend`, `series` or `rows`, optional `panels`), `format` (png/pdf/svg), `style` (`tr_*`) | Image |
+| `validate_trend_chart` | Validate trend chart config | Config dict | Validation result with errors |
+| `get_trend_stats` | Get trend statistics | Config dict | Series, panels, points, time span; per series first, last, min, max, change |
+
 ### Vulnerability Tree Analysis
 
 | Function | Description | Input | Output |
@@ -186,6 +194,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 | `generate_report` | Generate multi-format report | Config dict, `viz_type` (any file-based type), optional `formats` | Report directory and the files written |
 | `batch_process` | Process multiple configs in parallel | `module_type` (any file-based type, including `matrix`), list of config dicts, optional `format`, `style`, `max_workers`, `render_engine` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
+| `compare_series` | Diff an ordered series of versions | `configs` (2 to 20, oldest first), `viz_type`, optional `labels`, `ignore_paths` | `summary` (per-step and net counts), `steps` with their changes, `overall` (net change first → last) |
 | `get_interactive_model` | Interactive model of an SVG-engine picture (usecvislib 0.7.0) | `module` (attack_tree, threat_model, attack_graph, privilege_gradient, component_diagram, dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro, matrix, section_map), config dict, optional `style`, `details` (`full` / `minimal`), `options` (`mode`, `axis`, `time_format`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`) | JSON: `nodes`, `edges`, `groups`, `facets`, `views` (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, metrics, matrix states, entropy bands, `facet_labels`) |
 | `generate_engagement` | Build several pictures of one assessment and link what they share | `name`, `pictures` (each `id`, `module`, inline `config`, optional `title`, `style`, `options`), optional `description`, `link_labels`, `ignore_labels`, `format` (`html` / `json`), `details` | One HTML page with a tab per picture, or JSON with every model and the shared references |
 | `validate_engagement` | Validate an engagement | Same as `generate_engagement` without `format` / `details` | Validation result with errors |
@@ -215,7 +224,7 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 
 | Method | Best For | Setup | Tool Access |
 |---|---|---|---|
-| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 75 tools, 21 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
+| **MCP Server** | AI agents (Claude Code, Codex, OpenClaw) | `pip install usecvislib-mcp` + [agent setup](https://github.com/vulnex/usecvislib-mcp) | 79 tools, 22 resources, [10 prompts](https://github.com/vulnex/usecvislib-mcp) |
 | **Python API** | Scripts, notebooks, custom apps | `pip install usecvislib` | Classes such as `AttackTrees`, `KillChain`, `MaestroThreatModel`, plus builders and `process_batch()` |
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |
@@ -308,6 +317,7 @@ These resources are available when using the MCP server integration:
 | `usecvislib://schemas/maestro` | MAESTRO agentic-AI threat model configuration schema |
 | `usecvislib://schemas/matrix` | Matrix / scorecard configuration schema |
 | `usecvislib://schemas/section-map` | Section map configuration schema |
+| `usecvislib://schemas/trend` | Trend chart configuration schema |
 | `usecvislib://styles/list` | List all style presets grouped by visualization type |
 | `usecvislib://styles/{visualization_type}` | List style presets for a specific visualization type |
 | `usecvislib://templates/list` | List all template categories and template counts |

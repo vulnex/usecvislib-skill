@@ -32,6 +32,8 @@ Match the security question to the right visualization type and tools.
 | Is this binary packed? Which sections look compressed or encrypted? | Section Map (entropy you measured) | `generate_section_map` | `validate_section_map`, `get_section_map_stats` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
 | What changed since the last assessment? | Drift picture (attack graph or privilege gradient) | `render_drift` | `compare_visualizations` |
+| How did it evolve over several snapshots? | Series diff (any file-based type) | `compare_series` | `render_drift` for one step |
+| How did our metrics move over time (hosts, findings by severity, exploitable paths)? | Trend Chart | `generate_trend_chart` | `validate_trend_chart`, `get_trend_stats` |
 | Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
 | Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
@@ -599,12 +601,26 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 - Diffs two versions of a config of the same type (`attack_tree`, `attack_graph`, `threat_model`, `privilege_gradient`, `component_diagram`, `dependency_graph`, `kill_chain`, `incident_timeline`, `vuln_tree`, `maestro`) and lists added, removed and modified paths
 - Use it to review changes between assessments, e.g. new techniques detected in a kill chain or new CVEs in a vulnerability tree
 
+### Series of Versions (`compare_series`)
+
+- Diffs an ordered series of 2 to 20 versions of one config (oldest first), e.g. daily or weekly snapshots of an assessment: each step (v1 → v2, v2 → v3, ...) and the net change first → last
+- Takes `configs`, `viz_type` (as `compare_visualizations`), optional `labels` (names for the versions, e.g. dates) and `ignore_paths`
+- Returns `summary` (`versions`, per-step counts, net counts), `steps` (each with its `changes`) and `overall`. Something added in one step and removed in a later one shows in the steps but not in the net change: say so when you report it
+- For the counts over time as a chart, put them into a trend chart (`generate_trend_chart`)
+
+### Trend Chart (`generate_trend_chart`)
+
+- Metrics over time across snapshots: one panel per metric on a shared time axis; series naming the same `panel` share it, and a panel can be `stacked` (e.g. findings by severity)
+- Config: `trend` (`name`), `series` (`name`, `unit`, `kind` line / area / step / bar, `panel`, `severity` or `color`, `points` = `[{t, value}]` with ISO-8601 times), or tidy `rows` (`{t, metric, value}`), and optional `panels` by name (`stacked`, `unit`). Schema: `usecvislib://schemas/trend`
+- Matplotlib only: `format` png, pdf or svg, `style` `tr_default`, `tr_light`, `tr_dark`, `tr_print`, `tr_minimal`, `tr_corporate`; no SVG engine and no interactive page
+- `get_trend_stats` gives each series' first, last, min, max and change, which is often the answer itself ("critical findings went from 4 to 1")
+
 ### Drift Picture (`render_drift`)
 
 - Draws the newer version of an attack graph or privilege gradient with what changed since the older one: added elements outlined with `+`, removed ones faded with `−`, modified ones outlined with `~`
 - Takes `old_config`, `new_config` and `viz_type` (`attack_graph` or `privilege_gradient`), plus `format`, `render_engine`, `style`, `show_unchanged` (default `true`; `false` draws only the changes and their neighbours), `ignore_paths`, `diff_colors`, and the grouping options (`group_by`, `collapse`, `max_nodes`; `keep`, `keep_ids` for gradients)
 - Returns the image with `summary` (added / removed / modified counts) and `changes`; for privilege gradients, `inversions` lists the `new`, `fixed` and `changed` (severity or trust gap) trust-boundary violations
-- Use `compare_visualizations` for a list of changes on any type; use `render_drift` when you want the picture. Examples of both in the [gallery](https://vulnex.github.io/usecvislib-gallery/#drift)
+- Use `compare_visualizations` for a list of changes on any type; use `render_drift` when you want the picture; use `compare_series` for more than two versions. Examples of both in the [gallery](https://vulnex.github.io/usecvislib-gallery/#drift)
 
 ---
 
