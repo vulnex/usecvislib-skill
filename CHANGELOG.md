@@ -2,6 +2,11 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- `shine` is deprecated (usecvislib and usecvislib-mcp): SKILL.md, REFERENCE.md and README say so and point to `render_engine="svg"`; the skill no longer suggests `shine` for new work
+
 ## [1.5] - 2026-12-02
 
 For usecvislib 0.7.0 and usecvislib-mcp 0.6.0. Also ships the 1.4 changes below (1.4 was not released on its own).

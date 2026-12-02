@@ -455,7 +455,7 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` for 
 - **Not available**: `dot` output, binary analysis, the MAESTRO `layered` and `heatmap` views
 - **Interactive output** (usecvislib 0.7.0): `format="html"` writes one offline page with the picture and its interactive UI (details on click, search, filters, STRIDE / coverage / critical-node overlays, attack paths, attack-tree folding). See "Interactive Page and Model" in section 5
 
-`shine=True` restyles Graphviz SVG output (modern fonts, drop shadows, hover emphasis). It needs `format="svg"` with the Graphviz engine.
+`shine=True` is deprecated and will be removed in a later release: use `render_engine="svg"` instead, and don't suggest `shine` for new work. It still restyles Graphviz SVG output (modern fonts, drop shadows, hover emphasis) and needs `format="svg"` with the Graphviz engine.
 
 ---
 
