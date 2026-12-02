@@ -35,7 +35,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 |---|---|---|
 | `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view), `batch_process`, `render_drift` |
 | `details` | `full` (default) or `minimal`: what the `format="html"` page embeds (minimal: labels, kinds, severity, structure) | the SVG-engine generate tools (including `generate_matrix`, `generate_section_map`) |
-| `shine` | `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
+| `shine` | Deprecated (use `render_engine="svg"`). `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
 
 **Grouping options** (attack graph, privilege gradient, `render_drift`):
 
@@ -220,7 +220,7 @@ Module prefixes: `at` (attack tree), `ag` (attack graph), `tm` (threat model), `
 | **CLI** | Shell scripts, CI/CD pipelines | `pip install usecvislib` | `usecvis -m <mode> -i <config> -o <output> -f <format>` |
 | **REST API** | Web apps, language-agnostic clients | `docker compose up -d` from the USecVisLib repo (or `uvicorn main:app` in `api/`) | HTTP endpoints, OpenAPI docs at `/docs` |
 
-CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts incl. `digraph`, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine`, `--convert toml|json|yaml|mermaid`, `--group-by` / `--collapse` / `--max-nodes` (modes 3 and 6), `--keep` / `--keep-ids` (mode 6), `--diff <old file>` with `--changes-only` / `--diff-colors` (drift, modes 3 and 6).
+CLI modes: 0 attack tree, 1 threat model, 2 binary, 3 attack graph, 4 Mermaid, 5 cloud, 6 privilege gradient, 7 component diagram, 8 dependency graph, 9 kill chain, 10 incident timeline, 11 vulnerability tree, 12 MAESTRO. Useful flags: `-s <style>`, `-v <view>` (binary charts incl. `digraph`, timeline mode, vulnerability tree mode, MAESTRO view), `--render-engine svg`, `--shine` (deprecated), `--convert toml|json|yaml|mermaid`, `--group-by` / `--collapse` / `--max-nodes` (modes 3 and 6), `--keep` / `--keep-ids` (mode 6), `--diff <old file>` with `--changes-only` / `--diff-colors` (drift, modes 3 and 6).
 
 ---
 

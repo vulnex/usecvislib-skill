@@ -96,7 +96,7 @@ Agent-specific MCP configuration lives in the [usecvislib-mcp](https://github.co
 
 - **Visualization Selection Guide** — maps security questions to the right visualization type and tools
 - **Configuration Best Practices** — per-type guidance for 13 visualization types (including kill chains, incident timelines, vulnerability dependency trees and MAESTRO agentic-AI threat models) with inline JSON snippets
-- **Style Recommendations and Render Engines** — style presets matched to audience, when to use the built-in SVG engine (`render_engine="svg"`) or `shine`, and interactive output (`format="html"`, `get_interactive_model`)
+- **Style Recommendations and Render Engines** — style presets matched to audience, when to use the built-in SVG engine (`render_engine="svg"`; `shine` is deprecated), and interactive output (`format="html"`, `get_interactive_model`)
 - **Workflow Orchestration** — 7 multi-step workflows: Comprehensive Security Assessment, Binary Triage Pipeline, Cloud Security Review, Attack Surface Mapping, Incident Response Report, Software Supply-Chain Review, Agentic AI Threat Model
 - **Export and Output Guidance** — data export formats, report generation, batch processing, Mermaid conversion
 - **Auto-Detection Guidance** — config type detection, CVSS version detection, style fallback behavior
