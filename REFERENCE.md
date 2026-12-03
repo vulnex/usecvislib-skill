@@ -23,7 +23,7 @@ Rendered examples of every template, engine and style preset: **[USecVisLib gall
 | `generate_vuln_tree` | Generate vulnerability dependency tree | Config dict with `vulntree`, `dependencies`; `mode` (tree, vulnerable_only, critical_path) | Image file path |
 | `generate_matrix` | Generate matrix / scorecard (SVG engine only) | Config dict with `matrix`, optional `states`, `rows` (cells: a state or `{state, tooltip, attrs}`) | Image file path |
 | `generate_section_map` | Generate a binary's section / segment entropy map (SVG engine only; entropy supplied by you) | Config dict with `sections` (title, verdict), `regions`, optional `bands` | Image file path |
-| `generate_control_flow` | Generate a control flow graph (blocks of one function, or the call graph) | Config dict with `cfg`, `functions` (`blocks`, `edges`), optional `calls`, `analysis`; `view` (function, callgraph), `function`, `code` (auto, full, short, none), `focus` (all, sinks, a block), `radius`, `group_by` | Image file path |
+| `generate_control_flow` | Generate a control flow graph (blocks of one function, or the call graph) | Config dict with `cfg`, `functions` (`blocks`, `edges`), optional `calls`, `analysis`; `view` (function, callgraph), `function`, `code` (auto, full, short, none), `focus` (all, sinks, a block), `radius`, `group_by`, `collapse`, `max_nodes` | Image file path |
 | `generate_maestro_threat_model` | Generate MAESTRO agentic-AI threat model | Config dict with `meta`, `architecture`, `agents`, `assets`; `view` (layered, graph, heatmap) | Image file path |
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `format`, `style` | `{"charts": [...]}`: entropy, distribution, wind rose, heatmap and digraph, each with its file path (or base64 data) |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
@@ -178,7 +178,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 
 | Function | Description | Input | Output |
 |---|---|---|---|
-| `import_control_flow` | radare2 / rizin JSON output to a config (parsed, never run) | `export` (text of `aaa; aflj; afbj @@F; pdfj @@F`), optional `tool` (radare2, rizin), `functions` | `config`, `entry`, `functions`, `external` |
+| `import_control_flow` | radare2 / rizin JSON output to a config (parsed, never run) | `export` (text of `aaa; aflj; afbj @@F; pdfj @@F`), optional `tool` (radare2, rizin), `functions`, `runtime` | `config`, `entry`, `functions`, `external` |
 | `validate_control_flow` | Validate control flow config | Config dict | Validation result with errors |
 | `get_control_flow_stats` | Get control flow statistics | Config dict | Per function complexity, loops, unreachable blocks, indirect jumps, tail calls; call graph; sinks, sources, fortified calls; paths to sinks |
 | `find_control_flow_paths` | Paths between blocks (or functions); control-flow reachability, not data flow | Config dict, `source`, `target`, optional `function`, `avoid`, `max_paths` (≤ 50), `max_length` (≤ 1000) | `paths`, `truncated`, `kind` |
