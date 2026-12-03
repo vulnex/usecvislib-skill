@@ -1,6 +1,6 @@
 ---
 name: usecvislib
-version: "1.7"
+version: "1.8"
 description: Expert guidance for generating security visualizations with the USecVisLib library ecosystem
 ---
 
@@ -30,14 +30,15 @@ Match the security question to the right visualization type and tools.
 | Which dependencies expose us to known CVEs? | Vulnerability Dependency Tree | `generate_vuln_tree` | `validate_vuln_tree`, `get_vuln_tree_stats` |
 | How hardened is each binary, or covered each system? (scorecards, control coverage) | Matrix / Scorecard | `generate_matrix` | `validate_matrix`, `get_matrix_stats` |
 | Is this binary packed? Which sections look compressed or encrypted? | Section Map (entropy you measured) | `generate_section_map` | `validate_section_map`, `get_section_map_stats` |
+| How does this function branch? Can the code reach `memcpy` / `system` without passing the check? | Control Flow Graph (blocks or call graph; radare2 / rizin / Ghidra) | `generate_control_flow` | `import_control_flow`, `validate_control_flow`, `get_control_flow_stats`, `find_control_flow_paths` |
 | What can go wrong in our agentic AI system? | MAESTRO Threat Model | `generate_maestro_threat_model` | `validate_maestro_threat_model`, `get_maestro_stats`, `export_maestro` |
-| What changed since the last assessment? | Drift picture (attack graph or privilege gradient) | `render_drift` | `compare_visualizations` |
+| What changed since the last assessment (or between two builds)? | Drift picture (attack graph, privilege gradient or control flow graph) | `render_drift` | `compare_visualizations` |
 | How did it evolve over several snapshots? | Series diff (any file-based type) | `compare_series` | `render_drift` for one step |
 | How did our metrics move over time (hosts, findings by severity, exploitable paths)? | Trend Chart | `generate_trend_chart` | `validate_trend_chart`, `get_trend_stats` |
 | Share a picture people can explore (click, search, filter) | Interactive HTML page (any SVG-engine type) | the type's `generate_*` with `format="html"`, `render_engine="svg"` | `get_interactive_model` |
 | Which elements of this picture match X (no detection, reach the DB, STRIDE "I")? | Interactive model (any SVG-engine type) | `get_interactive_model` | the type's `validate_*` / `*_stats` |
 
-**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`, `generate_engagement` / `validate_engagement` (several pictures of one assessment, linked), `generate_html_report` (a picture with findings, banner and redaction). See [REFERENCE.md](REFERENCE.md) for the complete 79-tool catalog with parameters and return types.
+**Additional tools**: `render_mermaid` (render Mermaid syntax to image), `convert_to_mermaid`, `calculate_cvss_score`, `detect_config_type`, `export_data`, `generate_report`, `batch_process`, `compare_visualizations`, `generate_engagement` / `validate_engagement` (several pictures of one assessment, linked), `generate_html_report` (a picture with findings, banner and redaction). See [REFERENCE.md](REFERENCE.md) for the complete 84-tool catalog with parameters and return types.
 
 To see what each type looks like before choosing, browse the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**: every bundled template rendered with every engine, view and style preset.
 
@@ -430,6 +431,21 @@ Structure: one row per section or load segment of a binary, with an entropy bar 
 
 See [examples/section_map_packed_elf.json](examples/section_map_packed_elf.json) for a UPX-packed binary.
 
+### Control Flow Graphs
+
+Structure: a binary's functions as basic blocks and edges (`view="function"`, one function) or the call graph (`view="callgraph"`). Calls to dangerous APIs (`memcpy`, `strcpy`, `system`, ...) are marked as **sinks**, input APIs (`recv`, `read`, ...) as **sources**, from the library's API catalog (decorated names like `sym.imp.memcpy`, `__imp_memcpy`, `memcpy@plt` are normalized; fortified `__memcpy_chk` calls are not sinks unless `analysis.report_fortified`).
+
+- **Get a config from a disassembler**: run `r2 -q -c 'aaa; aflj; afbj @@F; pdfj @@F' ./binary > export.json` (the same command works with `rizin`), then `import_control_flow` with the file's text; pass `functions=[...]` to keep a large binary small. Ghidra users run `scripts/ghidra/ExportControlFlow.py` from the usecvislib repository, which writes the config directly. The importers parse JSON only; they never run a tool
+- **Blocks**: `id` (default the address), `address` (hex string), `instructions` (display text), `calls`, `indirect` (computed jump), `tail_call`. **Edges**: `true` / `false` (a conditional branch), `jump`, `fall`, `switch` (with `label`, e.g. `case 3`), `exception`. No call / return edges: calls are a block's `calls`
+- **Large functions**: `code` (`auto`, `full`, `short`, `none`) sets the instruction lines; `focus="sinks"` keeps the blocks on the paths from the entry to dangerous calls; `focus="<block>"` with `radius` shows a neighbourhood
+- **Paths are control-flow reachability, not data flow (not taint)**: `find_control_flow_paths` (with `avoid`) says the code *can* reach a sink without passing a check, not that attacker input does. Say so in any finding you write from it
+- **Answers**: `get_control_flow_stats` gives complexity, loops, unreachable blocks, indirect jumps, sinks and sources per function, and paths to sinks
+- **Patches**: `render_drift` with `viz_type="control_flow"` (and `function`) shows which blocks a patch changed (instructions, calls or out-edges)
+- **Styles**: `cf_default`, `cf_dark`, `cf_print`, `cf_minimal`, `cf_ida` (IDA-like); `sv_*` with `render_engine="svg"`, which also gives the interactive page (`format="html"`; `details="minimal"` drops the instructions for sharing)
+- **Config keys**: `cfg`, `functions` (with `blocks`, `edges`), optional `calls`, `analysis` (`sinks`, `sources`, `ignore`, `report_fortified`)
+
+See [examples/control_flow_parse_packet.json](examples/control_flow_parse_packet.json) for a length check before a copy.
+
 ---
 
 ## 3. Style Recommendations
@@ -443,7 +459,7 @@ Choose styles based on the target audience:
 | Pentest Report | `*_neon` | High contrast, emphasizes severity |
 | Academic / Research | `*_blueprint` | Technical blueprint aesthetic |
 
-Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`). Prefixes: `at` attack tree, `ag` attack graph, `tm` threat model, `bv` binary, `cd` custom and component diagrams, `pg` privilege gradient, `dg` dependency graph, `kc` kill chain, `tl` timeline, `vt` vulnerability tree, `ma` MAESTRO. Matrices and section maps have only `sv_*` presets.
+Style ID format: `{module_prefix}_{style}` (e.g., `at_corporate`, `ag_dark`, `tm_neon`). Prefixes: `at` attack tree, `ag` attack graph, `tm` threat model, `bv` binary, `cd` custom and component diagrams, `pg` privilege gradient, `dg` dependency graph, `kc` kill chain, `tl` timeline, `vt` vulnerability tree, `ma` MAESTRO, `cf` control flow. Matrices and section maps have only `sv_*` presets.
 
 Not every module has every style. Read the MCP resource `usecvislib://styles/{type}` for the exact list, or compare them visually in the **[render gallery](https://vulnex.github.io/usecvislib-gallery/)**. An unknown style ID does not raise an error: the library logs a warning and falls back to the module's default.
 
@@ -453,7 +469,7 @@ The graph tools render with Graphviz by default. Pass `render_engine="svg"` for 
 
 - **Use it for**: interactive, self-contained SVG to embed in web pages or reports (PNG and PDF are also available)
 - **Styles**: `sv_*` presets (`sv_default`, `sv_dark`, `sv_corporate`, `sv_minimal`, plus `sv_security`, `sv_neon` or `sv_print` depending on the module). Leaving `style` at the tool default picks `sv_default`
-- **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, and the MAESTRO `graph` view. Matrices and section maps are drawn by the SVG engine only
+- **Available for**: attack trees, attack graphs, threat models (DFD only), privilege gradients, component diagrams, dependency graphs, kill chains, incident timelines, vulnerability trees, control flow graphs, and the MAESTRO `graph` view. Matrices and section maps are drawn by the SVG engine only
 - **Not available**: `dot` output, binary analysis, the MAESTRO `layered` and `heatmap` views
 - **Interactive output** (usecvislib 0.7.0): `format="html"` writes one offline page with the picture and its interactive UI (details on click, search, filters, STRIDE / coverage / critical-node overlays, attack paths, attack-tree folding). See "Interactive Page and Model" in section 5
 
@@ -487,6 +503,7 @@ Rapid binary analysis for malware/firmware review.
 5. **Format recognition**: `analyze_binary_digraph` to tell code, text, UTF-16 and encrypted data apart
 6. Or simply: `analyze_binary_all` for all five charts in one call
 7. **Per section**: if your tooling measured each section's entropy, `generate_section_map` shows which sections are near the 8 bits/byte ceiling (a packing or encryption hint); `get_section_map_stats` lists them
+8. **Code**: export the disassembly with radare2 / rizin (`aaa; aflj; afbj @@F; pdfj @@F`) or the Ghidra script, `import_control_flow`, then `get_control_flow_stats` for the functions calling sinks and `generate_control_flow` with `focus="sinks"`; `find_control_flow_paths` with `avoid` checks whether a guard can be bypassed (reachability, not data flow)
 
 ### Workflow 3: Cloud Security Review
 
@@ -617,8 +634,8 @@ From raw IR notes to an executive-ready chronology and gap analysis.
 
 ### Drift Picture (`render_drift`)
 
-- Draws the newer version of an attack graph or privilege gradient with what changed since the older one: added elements outlined with `+`, removed ones faded with `−`, modified ones outlined with `~`
-- Takes `old_config`, `new_config` and `viz_type` (`attack_graph` or `privilege_gradient`), plus `format`, `render_engine`, `style`, `show_unchanged` (default `true`; `false` draws only the changes and their neighbours), `ignore_paths`, `diff_colors`, and the grouping options (`group_by`, `collapse`, `max_nodes`; `keep`, `keep_ids` for gradients)
+- Draws the newer version of an attack graph, privilege gradient or control flow graph with what changed since the older one: added elements outlined with `+`, removed ones faded with `−`, modified ones outlined with `~`
+- Takes `old_config`, `new_config` and `viz_type` (`attack_graph`, `privilege_gradient` or `control_flow`, with `view` / `function`), plus `format`, `render_engine`, `style`, `show_unchanged` (default `true`; `false` draws only the changes and their neighbours), `ignore_paths`, `diff_colors`, and the grouping options (`group_by`, `collapse`, `max_nodes`; `keep`, `keep_ids` for gradients)
 - Returns the image with `summary` (added / removed / modified counts) and `changes`; for privilege gradients, `inversions` lists the `new`, `fixed` and `changed` (severity or trust gap) trust-boundary violations
 - Use `compare_visualizations` for a list of changes on any type; use `render_drift` when you want the picture; use `compare_series` for more than two versions. Examples of both in the [gallery](https://vulnex.github.io/usecvislib-gallery/#drift)
 
