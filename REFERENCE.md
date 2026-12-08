@@ -1,12 +1,12 @@
 # USecVisLib Tool Reference
 
-Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (79 tools).
+Complete tool catalog and integration reference for the USecVisLib library ecosystem. Tool names match the [usecvislib-mcp](https://github.com/vulnex/usecvislib-mcp) server (84 tools).
 
 Rendered examples of every template, engine and style preset: **[USecVisLib gallery](https://vulnex.github.io/usecvislib-gallery/)**.
 
 ---
 
-## Generation Tools (16)
+## Generation Tools (17)
 
 | Function | Description | Input | Output |
 |---|---|---|---|
@@ -23,6 +23,7 @@ Rendered examples of every template, engine and style preset: **[USecVisLib gall
 | `generate_vuln_tree` | Generate vulnerability dependency tree | Config dict with `vulntree`, `dependencies`; `mode` (tree, vulnerable_only, critical_path) | Image file path |
 | `generate_matrix` | Generate matrix / scorecard (SVG engine only) | Config dict with `matrix`, optional `states`, `rows` (cells: a state or `{state, tooltip, attrs}`) | Image file path |
 | `generate_section_map` | Generate a binary's section / segment entropy map (SVG engine only; entropy supplied by you) | Config dict with `sections` (title, verdict), `regions`, optional `bands` | Image file path |
+| `generate_control_flow` | Generate a control flow graph (blocks of one function, or the call graph) | Config dict with `cfg`, `functions` (`blocks`, `edges`), optional `calls`, `analysis`; `view` (function, callgraph), `function`, `code` (auto, full, short, none), `focus` (all, sinks, a block), `radius`, `group_by`, `collapse`, `max_nodes` | Image file path |
 | `generate_maestro_threat_model` | Generate MAESTRO agentic-AI threat model | Config dict with `meta`, `architecture`, `agents`, `assets`; `view` (layered, graph, heatmap) | Image file path |
 | `analyze_binary_all` | Generate all binary analysis visualizations | `file_path`, optional `format`, `style` | `{"charts": [...]}`: entropy, distribution, wind rose, heatmap and digraph, each with its file path (or base64 data) |
 | `render_mermaid` | Render Mermaid diagram syntax to image | `source` (Mermaid text), optional `format`, `theme`, `background`, `width`, `height` | Image file path |
@@ -33,7 +34,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 
 | Parameter | Values | Available on |
 |---|---|---|
-| `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, MAESTRO (graph view), `batch_process`, `render_drift` |
+| `render_engine` | `graphviz` (default) or `svg` (built-in SVG engine, `sv_*` styles, no dot output) | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, kill chain, incident timeline, vulnerability tree, control flow graph, MAESTRO (graph view), `batch_process`, `render_drift` |
 | `details` | `full` (default) or `minimal`: what the `format="html"` page embeds (minimal: labels, kinds, severity, structure) | the SVG-engine generate tools (including `generate_matrix`, `generate_section_map`) |
 | `shine` | Deprecated (use `render_engine="svg"`). `true` restyles Graphviz SVG (fonts, shadows, hover); needs `format="svg"` | attack tree, attack graph, threat model, privilege gradient, component diagram, dependency graph, MAESTRO |
 
@@ -49,7 +50,7 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 
 ---
 
-## Analysis Tools (47)
+## Analysis Tools (51)
 
 ### Attack Tree Analysis
 
@@ -173,6 +174,15 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 | `validate_section_map` | Validate section map config | Config dict | Validation result with errors |
 | `get_section_map_stats` | Get section map statistics | Config dict | Regions, sections, segments, regions per entropy band, small-sample and too-small counts, max entropy, top-band regions |
 
+### Control Flow Analysis
+
+| Function | Description | Input | Output |
+|---|---|---|---|
+| `import_control_flow` | radare2 / rizin JSON output to a config (parsed, never run) | `export` (text of `aaa; aflj; afbj @@F; pdfj @@F`), optional `tool` (radare2, rizin), `functions`, `runtime` | `config`, `entry`, `functions`, `external` |
+| `validate_control_flow` | Validate control flow config | Config dict | Validation result with errors |
+| `get_control_flow_stats` | Get control flow statistics | Config dict | Per function complexity, loops, unreachable blocks, indirect jumps, tail calls; call graph; sinks, sources, fortified calls; paths to sinks |
+| `find_control_flow_paths` | Paths between blocks (or functions); control-flow reachability, not data flow | Config dict, `source`, `target`, optional `function`, `avoid`, `max_paths` (≤ 50), `max_length` (≤ 1000) | `paths`, `truncated`, `kind` |
+
 ### MAESTRO Analysis
 
 | Function | Description | Input | Output |
@@ -195,11 +205,11 @@ Visualization generators accept optional `format` (png, svg, pdf, dot for Graphv
 | `batch_process` | Process multiple configs in parallel | `module_type` (any file-based type, including `matrix`), list of config dicts, optional `format`, `style`, `max_workers`, `render_engine` | Summary with successes and failures |
 | `compare_visualizations` | Diff two visualizations | Two config dicts of the same type, `viz_type` (any file-based type) | Diff report with added/removed/changed elements |
 | `compare_series` | Diff an ordered series of versions | `configs` (2 to 20, oldest first), `viz_type`, optional `labels`, `ignore_paths` | `summary` (per-step and net counts), `steps` with their changes, `overall` (net change first → last) |
-| `get_interactive_model` | Interactive model of an SVG-engine picture (usecvislib 0.7.0) | `module` (attack_tree, threat_model, attack_graph, privilege_gradient, component_diagram, dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro, matrix, section_map), config dict, optional `style`, `details` (`full` / `minimal`), `options` (`mode`, `axis`, `time_format`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`) | JSON: `nodes`, `edges`, `groups`, `facets`, `views` (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, metrics, matrix states, entropy bands, `facet_labels`) |
+| `get_interactive_model` | Interactive model of an SVG-engine picture (usecvislib 0.7.0) | `module` (attack_tree, threat_model, attack_graph, privilege_gradient, component_diagram, dependency_graph, kill_chain, incident_timeline, vuln_tree, maestro, matrix, section_map, control_flow), config dict, optional `style`, `details` (`full` / `minimal`), `options` (`mode`, `axis`, `time_format`, `group_by`, `collapse`, `max_nodes`, `keep`, `keep_ids`; control flow `view`, `function`, `code`, `focus`, `radius`) | JSON: `nodes`, `edges`, `groups`, `facets`, `views` (attack paths, critical nodes, STRIDE, coverage, impact, inversions, cycles, chains, metrics, matrix states, entropy bands, `facet_labels`) |
 | `generate_engagement` | Build several pictures of one assessment and link what they share | `name`, `pictures` (each `id`, `module`, inline `config`, optional `title`, `style`, `options`), optional `description`, `link_labels`, `ignore_labels`, `format` (`html` / `json`), `details` | One HTML page with a tab per picture, or JSON with every model and the shared references |
 | `validate_engagement` | Validate an engagement | Same as `generate_engagement` without `format` / `details` | Validation result with errors |
 | `generate_html_report` | A picture as an HTML report with findings | `module`, config dict, optional `title`, `classification`, `footer`, `redact` (labels), `findings` (bool), `logo` (data URI only), `style`, `details`, `options` | HTML file path |
-| `render_drift` | Draw what changed between two versions | `old_config`, `new_config`, `viz_type` (`attack_graph` or `privilege_gradient`); optional `format`, `render_engine`, `style`, `show_unchanged` (default true), `ignore_paths`, `diff_colors`, grouping options | Image with `summary`, `has_changes`, `changes`; for gradients `inversions` (`new`, `fixed`, `changed`) |
+| `render_drift` | Draw what changed between two versions | `old_config`, `new_config`, `viz_type` (`attack_graph`, `privilege_gradient` or `control_flow`); optional `view`, `function` (control flow), `format`, `render_engine`, `style`, `show_unchanged` (default true), `ignore_paths`, `diff_colors`, grouping options | Image with `summary`, `has_changes`, `changes`; for gradients `inversions` (`new`, `fixed`, `changed`) |
 
 ---
 
@@ -318,6 +328,7 @@ These resources are available when using the MCP server integration:
 | `usecvislib://schemas/matrix` | Matrix / scorecard configuration schema |
 | `usecvislib://schemas/section-map` | Section map configuration schema |
 | `usecvislib://schemas/trend` | Trend chart configuration schema |
+| `usecvislib://schemas/control-flow` | Control flow graph configuration schema |
 | `usecvislib://styles/list` | List all style presets grouped by visualization type |
 | `usecvislib://styles/{visualization_type}` | List style presets for a specific visualization type |
 | `usecvislib://templates/list` | List all template categories and template counts |
