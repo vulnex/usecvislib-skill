@@ -2,9 +2,9 @@
 
 All notable changes to the USecVisLib Skill are documented in this file.
 
-## [Unreleased]
+## [1.8] - 2026-12-08
 
-For usecvislib 0.7.3 and the next usecvislib-mcp release.
+For usecvislib 0.7.3 and usecvislib-mcp 0.8.0.
 
 ### Added
 - Control flow graphs: a selection-table row, a "Control Flow Graphs" section (radare2 / rizin / Ghidra import, blocks and edges, large functions, sinks and sources, the "reachability, not data flow" wording for any finding, patch drift, `cf_*` styles), a code step in the binary triage workflow, and `examples/control_flow_parse_packet.json`. REFERENCE.md lists `generate_control_flow`, `import_control_flow`, `validate_control_flow`, `get_control_flow_stats`, `find_control_flow_paths` and the `usecvislib://schemas/control-flow` resource (84 tools)
